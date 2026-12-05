@@ -13,13 +13,27 @@ format: pdf
 
 ## M1 — Taux de sucre
 
+paramètres : moyenne
+
+outil : student, car on estime une moyennes avcec des marges. on connait pas l'ecart type et pas assez d'elements dans l'echantillon alors pas de loi normale.
+
 ## M2 — Label tavelure
+
+outil : test de proportion unilatérale soit un seuil, ici de 15%
 
 ## M3 — Variétés
 
+on comapre les moyennes avec le test Welch (adaptation du test de student à deux variables) car on a des arbres différents donc indépendant. test bilatérale non car on cherche si x est plus sucrée que y pas dans l'autre sens.
+H0 : moyenne de metz <= moyenne de nancy
+H1 : moyenne de metz > moyenne de nancy
+
 ## M4 — Engrais
 
+ANOVA et tukey avec H0 : rendements moyens égaux
+
 ## M5 — Prévision
+
+régregression lineaire + intervalle de confiance
 
 # Bilan critique
 
