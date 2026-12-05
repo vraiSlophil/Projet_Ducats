@@ -1,0 +1,7 @@
+# Fins de ligne homogènes entre Windows / Mac / Linux
+* text=auto
+*.R   text eol=lf
+*.qmd text eol=lf
+*.md  text eol=lf
+*.csv text eol=lf
+*.pdf binary
