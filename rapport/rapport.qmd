@@ -1,0 +1,26 @@
+---
+title: "Les belles mirabelles"
+author: ""
+lang: fr
+format: pdf
+---
+
+# Plan d'acquisition
+
+# Journal des commandes
+
+# Analyses
+
+## M1 — Taux de sucre
+
+## M2 — Label tavelure
+
+## M3 — Variétés
+
+## M4 — Engrais
+
+## M5 — Prévision
+
+# Bilan critique
+
+# Annexes
