@@ -1,0 +1,11 @@
+Objet : [Projet ducats] commande n°2 - <identifiant du groupe>
+Groupe : NOM Prénom (n° étudiant), NOM Prénom (n° étudiant)
+Type : observation | complément | expérience
+Nombre d’arbres : 60
+Mesures : rendement, inspection
+Ciblage : aucun (ou : variete = Metz)
+Identifiants : fichier CSV joint (complément uniquement)
+Effectifs : aucun = 20, organique = 20, mineral = 20
+(expérience uniquement)
+Coût calculé : 320 DL ; solde après commande : 410 DL
+Justification : 2 ou 3 lignes (quelle mission, pourquoi cet effectif)
