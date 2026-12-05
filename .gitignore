@@ -1,0 +1,22 @@
+# R
+.Rhistory
+.RData
+.Rdata
+.Ruserdata
+.Rproj.user/
+*.Rproj.user
+# renv
+renv/library/
+renv/local/
+renv/staging/
+# Rendus intermédiaires
+rapport/*_cache/
+rapport/*_files/
+rapport/*.tex
+rapport/*.log
+# Données dérivées (régénérées par 01_import_nettoyage.R)
+data/processed/*
+!data/processed/.gitkeep
+# Système
+.DS_Store
+Thumbs.db
