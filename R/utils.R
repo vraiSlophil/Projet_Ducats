@@ -40,7 +40,7 @@ TYPES_COMMANDE <- c("observation", "complement", "experience")
 # Prix d'un arbre selon le type de commande :
 #   observation : fiche + mesures (+ ciblage)
 #   complement  : mesures seules, sur des arbres déjà achetés
-#   experience  : forfait (fiche et rendement de la saison suivante)
+#   experience  : forfait (fiche et rendement de la saison suivante) (+ ciblage)
 #
 # Coût total = frais de dossier + nombre d'arbres x prix d'un arbre
 #
@@ -118,12 +118,16 @@ cout_commande <- function(type, n_arbres, mesures = c(), ciblage = FALSE) {
         stop("une expérience ne prend aucune mesure : le rendement est inclus, ",
              "les autres mesures passent par un complément")
       }
-      # Le sujet autorise le ciblage dans une expérience sans en donner le prix.
+
+      prix <- PRIX_EXPERIENCE
+
+      # Catalogue : « ciblage possible » dans une expérience, et le ciblage
+      # coûte « + 2 DL / arbre » sans exception.
       if (ciblage) {
-        stop("le sujet ne donne pas le prix du ciblage dans une expérience")
+        prix <- prix + PRIX_CIBLAGE
       }
 
-      PRIX_EXPERIENCE
+      prix
     }
   )
 

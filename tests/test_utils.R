@@ -88,6 +88,10 @@ verifier_egal(cout_commande("observation", 10, c("inspection", "laboratoire")),
               "l'ordre des mesures ne change rien")
 
 
+verifier_egal(cout_commande("experience", 84, ciblage = TRUE), 776,
+              "expérience avec ciblage : 7 + 2 DL par arbre")
+
+
 # --- Cas refusés ---
 
 # Type de commande
@@ -121,8 +125,6 @@ verifier_erreur(cout_commande("experience", 10, "rendement"),
                 "expérience : rendement payé deux fois")
 verifier_erreur(cout_commande("experience", 10, "laboratoire"),
                 "expérience avec une mesure en plus")
-verifier_erreur(cout_commande("experience", 10, ciblage = TRUE),
-                "expérience avec ciblage (prix absent du sujet)")
 
 
 cat("test_utils.R : tous les tests passent\n")
