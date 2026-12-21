@@ -14,9 +14,9 @@
 #   2. M1 — taux de sucre
 #   3. M2 — tavelure
 #   4. M3 — Metz contre Nancy
-#   5. M4 — engrais : observer ou expérimenter ? avec ou sans ciblage ?
+#   5. M4 — engrais : observer ou expérimenter ? cibler ou ajuster ?
 #   6. M5 — prévision
-#   7. Comparaison de quatre plans
+#   7. Comparaison avec le plan ciblé
 #   8. Conclusion : plan proposé
 # =============================================================================
 
@@ -124,7 +124,7 @@ puissance_m2 <- function(n, p) {
   pbinom(seuil_m2(n), n, p)
 }
 
-for (n in c(60, 100)) {
+for (n in c(60, 100, 145)) {
   cat("n =", n, ": on rejette H0 jusqu'à", seuil_m2(n), "arbres tavelés.",
       "Puissance si p = 5, 8, 10 % :",
       round(100 * puissance_m2(n, c(0.05, 0.08, 0.10))), "%\n")
@@ -150,11 +150,15 @@ cat("power.prop.test (5 % contre 15 %) :", ceiling(n_deux_echantillons),
 #   échantillon d'appel : 2 arbres sur 12, IC [4,7 % ; 44,8 %] : on ne sait rien.
 #   n = 60  : rejet jusqu'à 4 tavelés ; puissance 82 %, 47 %, 27 %
 #   n = 100 : rejet jusqu'à 8 tavelés ; puissance 94 %, 59 %, 32 %
+#   n = 145 : rejet jusqu'à 14 tavelés ; puissance 99 %, 82 %, 51 %
 #   n pour 80 % de puissance : 60 (p = 5 %), 136 (8 %), 283 (10 %)
 #   power.prop.test : 111 par groupe
 #
-# CONCLUSION : on pourra conclure si la tavelure est rare (environ 5 %). Si elle
-# est proche de 10 %, il faudrait environ 283 arbres. "On ne peut pas
+# CONCLUSION : on pourra conclure si la tavelure est rare (environ 5 %). En
+# visant p = 8 % (136 arbres), 145 arbres inspectés donnent 82 % de puissance :
+# c'est le rôle de la commande 4 (inspection seule, 2 DL par arbre, la mission
+# la moins chère à renforcer). Si p est proche de 10 %, il faudrait environ
+# 283 arbres. "On ne peut pas
 # conclure" est donc une issue possible, à argumenter avec ces chiffres.
 
 
@@ -217,35 +221,44 @@ print(aggregate(cbind(age, rendement_kg) ~ engrais, data = echantillon_appel,
 # une cause" (CM6).
 
 
-# --- 5.2 D'où vient la variabilité du rendement ? ----------------------------
+# --- 5.2 Réduire la variabilité : cibler ou ajuster ? ------------------------
 #
-# QUESTION : le rendement varie beaucoup. Peut-on réduire cette variabilité ?
+# QUESTION : le rendement varie beaucoup (écart-type 7,9 kg). Deux moyens de
+# réduire cette variabilité :
+#   - CIBLER des arbres semblables (+ 2 DL par arbre) ;
+#   - AJUSTER : mettre l'âge, l'altitude et l'irrigation dans le modèle
+#     (régression multiple, CM6). C'est gratuit : la fiche est incluse dans
+#     l'expérience.
 #
-# OUTIL : régression linéaire simple du rendement sur l'âge (CM6), chez les
-# seuls arbres non irrigués. L'écart-type résiduel est ce qui reste quand
-# l'irrigation est fixée et que l'effet de l'âge est retiré.
+# OUTIL : régression du rendement sur les variables de la fiche. L'écart-type
+# résiduel est la variabilité qui reste quand ces variables sont prises en compte.
 
-s_rendement  <- sd(echantillon_appel$rendement_kg)
+s_rendement <- sd(echantillon_appel$rendement_kg)
+
+# (a) Ajustement sur la fiche, sur les 12 arbres.
+modele_fiche <- lm(rendement_kg ~ age + altitude + irrigation, data = echantillon_appel)
+s_ajuste     <- sigma(modele_fiche)
+ddl_ajuste   <- df.residual(modele_fiche)
+ic_s_ajuste  <- s_ajuste * sqrt(ddl_ajuste / qchisq(c(0.975, 0.025), ddl_ajuste))
+
+# (b) Ciblage sur des arbres non irrigués de 10 à 20 ans : l'effet de l'âge est
+# estimé chez les non irrigués, puis l'âge varie encore sur une plage de 10 ans.
+# Variance d'une loi uniforme de largeur L : L^2 / 12 (CM1).
 non_irrigues <- echantillon_appel[echantillon_appel$irrigation == "non", ]
+modele_age   <- lm(rendement_kg ~ age, data = non_irrigues)
+pente_age    <- coef(modele_age)[["age"]]
+s_cible      <- sqrt(sigma(modele_age)^2 + pente_age^2 * 10^2 / 12)
 
-modele_age <- lm(rendement_kg ~ age, data = non_irrigues)
-pente_age  <- coef(modele_age)[["age"]]
-p_age      <- summary(modele_age)$coefficients["age", "Pr(>|t|)"]
-s_residuel <- sigma(modele_age)
+# Le ciblage coûte 9 DL par arbre au lieu de 7. Il n'est rentable que s'il
+# réduit l'écart-type d'un facteur au moins racine(7 / 9), puisque l'effectif
+# nécessaire est proportionnel à la variance.
+seuil_rentable <- sqrt(PRIX_EXPERIENCE / (PRIX_EXPERIENCE + PRIX_CIBLAGE))
 
-ddl           <- df.residual(modele_age)
-ic_s_residuel <- s_residuel * sqrt(ddl / qchisq(c(0.975, 0.025), ddl))
-
-cat("écart-type du rendement, tous arbres :", round(s_rendement, 2), "kg\n")
-cat("pente de l'âge :", round(pente_age, 2), "kg par an (p =", round(p_age, 3), ")\n")
-cat("écart-type résiduel :", round(s_residuel, 2), "kg, IC 95 % : [",
-    round(ic_s_residuel[1], 1), ";", round(ic_s_residuel[2], 1), "]\n")
-
-# Si on cible des arbres non irrigués de 10 à 20 ans, l'âge varie encore un
-# peu. Variance d'une loi uniforme de largeur L : L^2 / 12 (CM1).
-largeur_age <- 10
-s_cible     <- sqrt(s_residuel^2 + pente_age^2 * largeur_age^2 / 12)
-cat("écart-type attendu avec ciblage :", round(s_cible, 2), "kg\n")
+cat("écart-type du rendement, tous arbres     :", round(s_rendement, 2), "kg\n")
+cat("écart-type après ajustement (fiche)      :", round(s_ajuste, 2), "kg, IC 95 % : [",
+    round(ic_s_ajuste[1], 1), ";", round(ic_s_ajuste[2], 1), "],", ddl_ajuste, "ddl\n")
+cat("écart-type attendu avec ciblage          :", round(s_cible, 2), "kg\n")
+cat("ciblage rentable si écart-type <", round(seuil_rentable * s_ajuste, 2), "kg\n")
 
 # Figure pour le rapport : l'âge et l'irrigation expliquent une bonne partie
 # des écarts de rendement.
@@ -260,52 +273,66 @@ legend("topleft", pch = c(19, 1, NA), lty = c(NA, NA, 2), bty = "n",
 invisible(dev.off())
 
 # RÉSULTAT
-#   écart-type brut : 7,88 kg
-#   l'âge ajoute 0,52 kg par an (p = 0,017, sur 8 arbres)
-#   écart-type résiduel : 4,62 kg, IC [3,0 ; 10,2]
-#   écart-type attendu avec ciblage : 4,86 kg
+#   écart-type brut                 : 7,88 kg
+#   après ajustement sur la fiche   : 4,65 kg, IC [3,1 ; 8,9], 8 ddl
+#   avec ciblage (estimation)       : 4,86 kg
+#   ciblage rentable si écart-type < 4,10 kg
 #
-# CONCLUSION : cibler des arbres semblables ferait passer l'écart-type d'environ
-# 7,9 à 4,9 kg. C'est le conseil du sujet ("le ciblage réduit la variabilité,
-# donc les effectifs nécessaires"). Attention : 4,62 vient de 8 arbres, son IC
-# est très large. On teste donc aussi un cas pessimiste à 6,5 kg.
+# CONCLUSION : l'ajustement fait aussi bien que le ciblage (4,65 contre 4,86),
+# gratuitement. Le ciblage coûterait 28 % de plus par arbre sans gain de
+# précision. On NE CIBLE PAS l'expérience et on ajuste sur la fiche (analyse de
+# covariance). Deux avantages en plus :
+#   - la recommandation de M4 vaut pour toute la Lorraine, pas pour un seul
+#     type de verger ;
+#   - l'expérience contient des arbres irrigués, indispensables à M5.
+# Attention : 4,65 vient de 12 arbres et 8 ddl, son IC est très large. On
+# teste donc aussi des cas pessimistes à 6 et 7 kg.
 
 
 # --- 5.3 Combien d'arbres par engrais ? --------------------------------------
 #
-# QUESTION : combien d'arbres pour détecter un engrais qui rapporte 4 kg de
-# plus que les deux autres (18 % du rendement moyen) ?
+# QUESTION : combien d'arbres pour détecter un écart de 4 kg entre deux engrais
+# (18 % du rendement moyen) ?
 #
-# OUTIL : ANOVA à un facteur et sa puissance, power.anova.test (CM5).
-# Si H0 est rejetée, Tukey dira quels engrais diffèrent.
+# OUTIL : le Syndicat veut savoir QUEL engrais recommander, donc on compare les
+# engrais deux à deux (3 comparaisons). Pour garder 5 % de risque global, on
+# divise le risque par 3 (correction de Bonferroni, CM5) : power.t.test avec
+# sig.level = 0,05 / 3. Dans l'analyse finale, la correction de Holm, un peu plus
+# puissante, garantira le même risque global.
 
-S_PESSIMISTE <- 6.5
-gain         <- 4
+ECART_M4 <- 4
+ALPHA_M4 <- ALPHA / 3
+SIGMAS_M4 <- c(estime = s_ajuste, prudent = 6, pessimiste = 7)
 
-n_m4 <- function(s, gain) {
-  ceiling(power.anova.test(groups = 3, between.var = var(c(gain, 0, 0)),
-                           within.var = s^2, power = PUISSANCE)$n)
+n_m4 <- function(s, ecart = ECART_M4) {
+  ceiling(power.t.test(delta = ecart, sd = s, sig.level = ALPHA_M4,
+                       power = PUISSANCE)$n)
 }
 
-n_sans  <- n_m4(s_rendement, gain)
-n_avec  <- n_m4(s_cible, gain)
-n_pessi <- n_m4(S_PESSIMISTE, gain)
+# Plus petit écart détectable avec n arbres par engrais.
+ecart_m4 <- function(n, s) {
+  power.t.test(n = n, sd = s, sig.level = ALPHA_M4, power = PUISSANCE)$delta
+}
 
-cat("sans ciblage     :", n_sans, "par engrais,",
-    cout_commande("experience", 3 * n_sans), "DL\n")
-cat("avec ciblage     :", n_avec, "par engrais,",
-    cout_commande("experience", 3 * n_avec, ciblage = TRUE), "DL\n")
-cat("ciblage, s = 6,5 :", n_pessi, "par engrais,",
-    cout_commande("experience", 3 * n_pessi, ciblage = TRUE), "DL\n")
+for (s in SIGMAS_M4) {
+  n <- n_m4(s)
+  cat("s =", round(s, 2), "kg :", n, "par engrais,",
+      cout_commande("experience", 3 * n), "DL sans ciblage\n")
+}
+cat("avec 30 par engrais, écart détectable :",
+    round(sapply(SIGMAS_M4, ecart_m4, n = 30), 1), "kg\n")
+cat("pour comparaison, sans ajustement (s = 7,88) :", n_m4(s_rendement), "par engrais\n")
 
 # RÉSULTAT
-#   sans ciblage              : 58 par engrais, 1 238 DL
-#   avec ciblage (s = 4,86)   : 23 par engrais,   641 DL
-#   avec ciblage (s = 6,50)   : 40 par engrais, 1 100 DL
+#   s = 4,65 : 30 par engrais, 650 DL
+#   s = 6    : 49 par engrais, 1 049 DL
+#   s = 7    : 66 par engrais, 1 406 DL (hors budget)
+#   avec 30 par engrais : écart détectable 4,0 / 5,1 / 6,0 kg
+#   sans ajustement : 83 par engrais (hors budget)
 #
-# CONCLUSION : sans ciblage, M4 prendrait presque tout le budget. Avec ciblage
-# elle est faisable, malgré 2 DL de plus par arbre. En contrepartie, la
-# recommandation ne vaudra que pour le type de verger ciblé.
+# CONCLUSION : 90 arbres (30 par engrais) pour 650 DL détectent 4 kg si
+# l'écart-type ajusté tient. S'il vaut 6 ou 7 kg, on ne détectera que 5 à 6 kg :
+# limite à écrire dans le rapport et à vérifier à la livraison.
 
 
 # =============================================================================
@@ -314,212 +341,207 @@ cat("ciblage, s = 6,5 :", n_pessi, "par engrais,",
 #
 # QUESTION : faut-il acheter des arbres pour M5 ?
 #
-# OUTIL : régression simple du rendement sur l'âge et intervalle de prédiction
-# (CM6). Le sujet demande un rendement "par arbre" : on prédit un arbre, pas
-# la moyenne du verger. L'intervalle de confiance de la moyenne est plus étroit.
+# OUTIL : régression multiple du rendement sur la fiche et l'engrais, puis
+# intervalle de prédiction (CM6). Le sujet demande un rendement "par arbre" :
+# on prédit un arbre, pas la moyenne du verger. L'intervalle de confiance de la
+# moyenne, plus étroit, est donné en plus.
 #
-# IDÉE : cibler l'expérience de M4 sur le profil de ce verger. Les arbres du
-# groupe "aucun engrais" ont alors un profil très proche de celui demandé, et
-# M5 ne coûte rien de plus. Le calcul suppose que leur âge moyen est proche de
-# 15 ans, ce que le ciblage de 10 à 20 ans rend probable.
+# IDÉE : réutiliser les 90 arbres de l'expérience. Ils sont tirés au hasard dans
+# le registre (règle du sujet pour toutes les commandes) et ont rendement et
+# fiche. Le modèle utilise TOUS les arbres, avec l'engrais comme variable : le
+# profil "sans engrais" en est un cas particulier.
 
 titre("M5 : prévision")
 
-demi_largeur_prediction <- function(n) {
-  qt(0.975, df = n - 2) * s_residuel * sqrt(1 + 1 / n)
+P_MODELE_M5 <- 7   # constante, âge, altitude, exposition, irrigation, 2 engrais
+
+demi_largeur_prediction <- function(n, s = s_ajuste) {
+  qt(0.975, df = n - P_MODELE_M5) * s * sqrt(1 + P_MODELE_M5 / n)
 }
-demi_largeur_confiance <- function(n) {
-  qt(0.975, df = n - 2) * s_residuel * sqrt(1 / n)
+demi_largeur_confiance <- function(n, s = s_ajuste) {
+  qt(0.975, df = n - P_MODELE_M5) * s * sqrt(P_MODELE_M5 / n)
 }
 
-for (n in c(28, 100)) {
+for (n in c(90)) {
   cat("n =", n, ": prédiction d'un arbre à +/-", round(demi_largeur_prediction(n), 1),
-      "kg ; moyenne du verger à +/-", round(demi_largeur_confiance(n), 1), "kg\n")
+      "kg ; moyenne du verger à +/-", round(demi_largeur_confiance(n), 1),
+      "kg (levier moyen p/n, ordre de grandeur)\n")
 }
 
-# Le registre contient-il assez d'arbres de ce profil ? Ordre de grandeur en
-# multipliant les proportions de l'échantillon d'appel, ce qui suppose des
-# critères indépendants.
-part_profil <- mean(echantillon_appel$exposition == "sud") *
-               mean(echantillon_appel$irrigation == "non") *
-               mean(echantillon_appel$age >= 10 & echantillon_appel$age <= 20) *
-               mean(echantillon_appel$altitude >= 300 & echantillon_appel$altitude <= 500)
-cat("arbres du registre ayant ce profil : environ", round(5000 * part_profil), "\n")
+# Combien d'arbres irrigués dans l'expérience ? Ordre de grandeur avec la part
+# de l'échantillon d'appel.
+part_irrigues <- mean(echantillon_appel$irrigation == "oui")
+cat("arbres irrigués attendus dans l'expérience : environ",
+    round(90 * part_irrigues), "sur 90\n")
 
 # RÉSULTAT
-#   n = 28  : +/- 9,7 kg pour un arbre, +/- 1,8 kg pour la moyenne du verger
-#   n = 100 : +/- 9,2 kg pour un arbre, +/- 0,9 kg pour la moyenne
-#   environ 203 arbres du registre auraient ce profil (très incertain)
+#   n = 90 : +/- 9,6 kg pour un arbre, +/- 2,6 kg pour la moyenne du verger
+#   environ 30 arbres irrigués sur 90
 #
-# CONCLUSION : acheter plus d'arbres n'affine presque pas la prévision d'un
-# arbre, car les arbres diffèrent entre eux (le "1 +" de la formule). Les 28
-# arbres sans engrais de l'expérience suffisent.
+# CONCLUSION : M5 ne coûte rien de plus. Acheter plus d'arbres n'affinerait
+# presque pas la prévision d'un arbre, car les arbres diffèrent entre eux (le
+# "1 +" de la formule).
 #
-# IRRIGATION : la Coopérative n'attribue au hasard que l'engrais. Aucun achat ne
-# permet donc de prouver ce que rapporterait l'irrigation. Dans l'échantillon
-# d'appel, tous les arbres irrigués ont en plus l'engrais minéral. C'est la
-# vraie question sans réponse du projet, et le sujet invite à le dire.
+# IRRIGATION : l'expérience contient des arbres irrigués et non irrigués, donc
+# on pourra CHIFFRER l'écart de rendement entre eux, à âge, altitude, exposition
+# et engrais égaux. Mais la Coopérative n'attribue au hasard que l'engrais :
+# cet écart est une ASSOCIATION, pas la preuve de ce que rapporterait
+# l'installation de l'irrigation (sol, soins du producteur, etc.). C'est la
+# réponse que le sujet attend ("dites ce que vos données permettent, ou non,
+# d'affirmer").
+#
+# À VÉRIFIER À LA LIVRAISON : des arbres proches du profil (environ 15 ans,
+# 400 m) pour ne pas extrapoler ; un terme âge^2 si l'effet de l'âge n'est pas
+# linéaire (arbres très jeunes ou très vieux, possibles sans ciblage).
 
 
 # =============================================================================
-# 7. Comparaison de quatre plans
+# 7. Comparaison avec le plan ciblé
 # =============================================================================
 #
-# QUESTION : vaut-il mieux tout miser sur M4 ou équilibrer ?
+# QUESTION : le plan sans ciblage (O) fait-il mieux que le plan ciblé (B),
+# première version de cette PR ?
+#
+#   B. Ciblé    : 60 au hasard, expérience ciblée 84 arbres, 37 au hasard (2 DL restants)
+#   O. Optimal  : 60 au hasard, expérience 90 arbres sans ciblage, 40 au hasard,
+#                 puis 45 arbres en inspection seule pour M2
 #
 # Barème : plan 4, journal 2, M1 2, M2 2, M3 2,5, M4 4, M5 2, bilan 1,
-# qualité 0,5. M4 est la mission la plus payante, mais M1 + M2 + M3 valent
-# 6,5 points avec les mêmes arbres.
-#
-#   A. M4 d'abord       : 60 arbres au hasard, puis 37 par engrais
-#   B. Équilibré        : 60 au hasard, 28 par engrais, puis 37 au hasard
-#   C. M1 à M3 d'abord  : 150 au hasard, puis 17 par engrais
-#   D. Renoncer à M4    : 153 arbres observés, avec toutes les mesures
-#
-# Dans A, B et C : laboratoire + inspection sur les arbres au hasard, ciblage
-# sur l'expérience.
+# qualité 0,5.
 
 titre("Comparaison des plans")
 
 labo_inspection <- c("laboratoire", "inspection")
 
-cout_a <- cout_commande("observation", 60, labo_inspection) +
-          cout_commande("experience", 3 * 37, ciblage = TRUE)
-
 cout_b <- cout_commande("observation", 60, labo_inspection) +
-          cout_commande("experience", 3 * 28, ciblage = TRUE) +
+          cout_commande("experience", 84, ciblage = TRUE) +
           cout_commande("observation", 37, labo_inspection)
 
-cout_c <- cout_commande("observation", 150, labo_inspection) +
-          cout_commande("experience", 3 * 17, ciblage = TRUE)
-
-cout_d <- cout_commande("observation", 153, c("rendement", labo_inspection))
+cout_o <- cout_commande("observation", 60, labo_inspection) +
+          cout_commande("experience", 90) +
+          cout_commande("observation", 40, labo_inspection) +
+          cout_commande("observation", 45, "inspection")
 
 plans <- data.frame(
-  plan          = c("A", "B", "C", "D"),
-  cout          = c(cout_a, cout_b, cout_c, cout_d),
-  n_hasard      = c(60, 97, 150, 153),
-  n_par_engrais = c(37, 28, 17, NA)
+  plan          = c("B ciblé", "O optimal"),
+  cout          = c(cout_b, cout_o),
+  n_labo        = c(97, 100),
+  n_inspection  = c(97, 145),
+  n_par_engrais = c(28, 30),
+  s_m4          = c(s_cible, s_ajuste),
+  irrigation_m5 = c("impossible", "association chiffrable")
 )
 
-# Plus petit écart détectable avec 80 % de puissance.
 ecart_m3 <- function(n_total) {
   power.t.test(n = n_total / 2, sd = s_varietes, power = PUISSANCE,
                alternative = "one.sided")$delta
 }
 
-# var(c(gain, 0, 0)) vaut gain^2 / 3, donc gain = racine(3 * between.var).
-gain_m4 <- function(n, s) {
-  if (is.na(n)) {
-    return(NA)
-  }
-  sqrt(3 * power.anova.test(groups = 3, n = n, within.var = s^2,
-                            power = PUISSANCE)$between.var)
-}
-
 for (i in 1:nrow(plans)) {
-  n <- plans$n_hasard[i]
-  k <- plans$n_par_engrais[i]
-
-  plans$M1_marge_s2[i]   <- round(marge_student(n, 2), 2)
-  plans$M2_puiss_5[i]    <- round(100 * puissance_m2(n, 0.05))
-  plans$M2_puiss_8[i]    <- round(100 * puissance_m2(n, 0.08))
-  plans$M3_ecart[i]      <- round(ecart_m3(n), 2)
-  plans$M4_gain[i]       <- round(gain_m4(k, s_cible), 1)
-  plans$M4_gain_pessi[i] <- round(gain_m4(k, S_PESSIMISTE), 1)
+  plans$M1_marge_s2[i]  <- round(marge_student(plans$n_labo[i], 2), 2)
+  plans$M2_puiss_5[i]   <- round(100 * puissance_m2(plans$n_inspection[i], 0.05))
+  plans$M2_puiss_8[i]   <- round(100 * puissance_m2(plans$n_inspection[i], 0.08))
+  plans$M3_ecart[i]     <- round(ecart_m3(plans$n_labo[i]), 2)
+  plans$M4_ecart[i]     <- round(ecart_m4(plans$n_par_engrais[i], plans$s_m4[i]), 1)
+  plans$M4_ecart_s7[i]  <- round(ecart_m4(plans$n_par_engrais[i], 7), 1)
 }
+plans$s_m4 <- round(plans$s_m4, 2)
 
 print(plans, row.names = FALSE)
 
 # Figure pour le rapport : puissance de M4 selon l'effectif par engrais.
-effectifs <- 5:60
+effectifs <- 5:80
 puissance_m4 <- function(s) {
   sapply(effectifs, function(n) {
-    power.anova.test(groups = 3, n = n, between.var = var(c(gain, 0, 0)),
-                     within.var = s^2)$power
+    power.t.test(n = n, delta = ECART_M4, sd = s, sig.level = ALPHA_M4)$power
   })
 }
 
 png("rapport/figures/plan_puissance_m4.png", width = 1400, height = 1000, res = 200)
-plot(effectifs, puissance_m4(s_cible), type = "l", ylim = c(0, 1),
-     xlab = "Arbres par engrais", ylab = "Puissance de l'ANOVA",
-     main = "M4 : détecter un engrais à +4 kg")
-lines(effectifs, puissance_m4(S_PESSIMISTE), lty = 2)
-lines(effectifs, puissance_m4(s_rendement), lty = 3)
+plot(effectifs, puissance_m4(s_ajuste), type = "l", ylim = c(0, 1),
+     xlab = "Arbres par engrais", ylab = "Puissance (comparaison deux à deux)",
+     main = "M4 : détecter un écart de 4 kg entre deux engrais")
+lines(effectifs, puissance_m4(6), lty = 2)
+lines(effectifs, puissance_m4(7), lty = 3)
 abline(h = PUISSANCE, col = "grey")
-abline(v = 28, col = "grey")
+abline(v = 30, col = "grey")
 legend("bottomright", lty = 1:3, bty = "n",
-       legend = c("ciblage, s = 4,9 kg", "ciblage pessimiste, s = 6,5 kg",
-                  "sans ciblage, s = 7,9 kg"))
+       legend = c("ajusté, s = 4,65 kg", "prudent, s = 6 kg", "pessimiste, s = 7 kg"))
 invisible(dev.off())
 
 # RÉSULTAT
 #
-#   plan  coût   M1 marge   M2 puissance    M3 écart    M4 gain détectable
-#                (s = 2)    (p = 5 / 8 %)   détectable  (s = 4,9 / s = 6,5)
-#   A     1 399  0,52       82 / 47 %       1,04 °Brix  3,1 / 4,1 kg
-#   B     1 398  0,40       95 / 63 %       0,81 °Brix  3,6 / 4,8 kg
-#   C     1 399  0,32       100 / 85 %      0,65 °Brix  4,6 / 6,2 kg
-#   D     1 397  0,32       100 / 84 %      0,65 °Brix  impossible
+#   plan  coût   M1 marge  M2 puissance   M3 écart    M4 écart détectable   M5 irrigation
+#                (s = 2)   (p = 5 / 8 %)  détectable  (s du plan / s = 7)
+#   B     1 398  0,40      95 / 63 %      0,81 °Brix  4,3 / 6,2 kg          impossible
+#   O     1 400  0,40      99 / 82 %      0,80 °Brix  4,0 / 6,0 kg          chiffrable
 #
-# CONCLUSION
-#   A gagne 0,5 kg de précision sur M4, mais fragilise M1, M2 et M3 : M1 peut
-#     même dépasser la marge imposée de 0,5.
-#   C ne détecte plus un gain de 4 kg sur la mission la mieux notée.
-#   D abandonne M4 alors que l'expérience la rend possible : on ne pourrait pas
-#     justifier ce renoncement.
-#   B est le seul plan sans point faible majeur. C'est le meilleur choix.
+# CONCLUSION : O fait au moins aussi bien que B sur chaque mission, pour le même
+# budget. Le ciblage de B coûtait 168 DL (84 x 2) sans réduire la variance ; O
+# les réinvestit dans 6 arbres d'expérience de plus et dans 45 inspections qui
+# font passer M2 de 63 à 82 % de puissance (p = 8 %). O garde aussi les arbres
+# irrigués nécessaires à M5 et une recommandation valable pour toute la Lorraine.
 
 
 # =============================================================================
-# 8. Conclusion : plan proposé (plan B)
+# 8. Conclusion : plan proposé (plan O)
 # =============================================================================
 
 titre("Plan proposé")
 
 commandes <- data.frame(
-  numero  = 1:3,
+  numero  = 1:4,
   contenu = c("observation, 60 arbres, laboratoire + inspection",
-              "expérience ciblée, 84 arbres (28 par engrais)",
-              "observation, 37 arbres, laboratoire + inspection"),
+              "expérience, 90 arbres (30 par engrais), sans ciblage",
+              "observation, 40 arbres, laboratoire + inspection",
+              "observation, 45 arbres, inspection seule (conditionnelle)"),
   cout    = c(cout_commande("observation", 60, labo_inspection),
-              cout_commande("experience", 84, ciblage = TRUE),
-              cout_commande("observation", 37, labo_inspection))
+              cout_commande("experience", 90),
+              cout_commande("observation", 40, labo_inspection),
+              cout_commande("observation", 45, "inspection"))
 )
 commandes$solde <- BUDGET_INITIAL - cumsum(commandes$cout)
 print(commandes, row.names = FALSE)
 
 # RÉSULTAT
 #   commande 1 : 380 DL, solde 1 020 DL   (M1, M2, M3)
-#   commande 2 : 776 DL, solde   244 DL   (M4, M5)
-#   commande 3 : 242 DL, solde     2 DL   (M1, M2, M3)
+#   commande 2 : 650 DL, solde   370 DL   (M4, M5)
+#   commande 3 : 260 DL, solde   110 DL   (M1, M2, M3)
+#   commande 4 : 110 DL, solde     0 DL   (M2)
 #
-# CIBLAGE DE LA COMMANDE 2 : âge de 10 à 20 ans, altitude de 300 à 500 m,
-# exposition sud, irrigation non. C'est le profil du verger de M5.
+# CALENDRIER : les commandes 1 et 2 sont indépendantes (l'expérience n'est plus
+# ciblée et les arbres au hasard n'ont pas de rendement), elles partent ensemble.
+# La commande 3 part après analyse de la livraison 1, la commande 4 au plus tard
+# le mardi 05/01/2027 à midi.
 #
-# POURQUOI TROIS COMMANDES ET PAS DEUX : séparer les arbres au hasard en 60 + 37
-# coûte 20 DL de frais, mais la commande 1 mesure le vrai écart-type du sucre,
-# et la commande 3 peut être ajustée.
-#
-# RÈGLES APRÈS LIVRAISON
-#   - Commande 2 refusée, faute d'arbres : un refus n'est pas décompté. Élargir
-#     l'âge (8 à 22 ans), puis l'altitude (250 à 550 m).
-#   - Écart-type du sucre plus grand que prévu : garder le laboratoire sur toute
-#     la commande 3, car M1 impose sa marge.
-#   - Ne pas tester M2 et M3 après la commande 1 pour décider de continuer :
-#     tester plusieurs fois augmente le risque de faux positif (CM4, "p-hacking").
-#     Chaque test est fait une seule fois, sur les 97 arbres.
+# RÈGLES APRÈS LA LIVRAISON 1 (60 arbres)
+# Ce sont des règles d'ARRÊT pour futilité : on arrête de dépenser sur une
+# mission qui ne peut plus conclure, mais on ne teste rien en avance. Chaque
+# test est fait une seule fois, sur tous les arbres (CM4, pas de "p-hacking").
+# Arrêter pour futilité ne peut pas augmenter le risque de faux positif.
+#   - M2, au plus 8 arbres tavelés : plan inchangé.
+#   - M2, 9 à 14 arbres tavelés : la commande 4 devient indispensable (seuil de
+#     rejet à 145 arbres : 14 tavelés).
+#   - M2, 15 arbres tavelés ou plus : le seuil est déjà dépassé, M2 ne peut plus
+#     conclure. Commande 3 sans inspection (20 + 40 x 5 = 220 DL), pas de
+#     commande 4 ; les 150 DL restants vont au laboratoire pour M3 (26 arbres
+#     de plus : 20 + 26 x 5 = 150 DL).
+#   - M1 : 100 arbres donnent une marge d'au plus 0,5 si s <= 2,52. Au-delà,
+#     agrandir la commande 3.
 #
 # LIMITES À ÉCRIRE DANS LE RAPPORT
-#   - Tous les écarts-types viennent de 12 arbres, ou de 8 pour M4.
-#   - Les gains détectables de M4 sont ceux de l'ANOVA globale. Tukey, qui
-#     compare les engrais deux à deux, est un peu moins puissant.
-#   - La recommandation de M4 ne vaudra que pour des vergers du profil ciblé.
+#   - Tous les écarts-types viennent de 12 arbres (8 ddl pour M4).
+#   - Les écarts détectables de M4 supposent l'ajustement sur la fiche ; un
+#     effet non linéaire de l'âge (arbres très jeunes ou très vieux) peut
+#     augmenter l'écart-type résiduel.
+#   - M5 repose sur des rendements de la saison suivante, sous un engrais
+#     attribué au hasard.
 #   - M3 suppose autant de Metz que de Nancy parmi les arbres au hasard.
-#   - Il ne reste que 2 DL : aucune correction possible après la commande 3.
 #
 # MISSIONS QUI PEUVENT RESTER SANS CONCLUSION
-#   - M5, irrigation : certain, car elle n'est jamais attribuée au hasard.
+#   - M5, effet causal de l'irrigation : certain, car elle n'est jamais
+#     attribuée au hasard (on chiffre seulement une association).
 #   - M2 : probable si la vraie proportion approche 10 % (283 arbres
 #     nécessaires, soit 20 + 283 x 2 = 586 DL en inspection seule).
-#   - M4 : possible si l'écart réel entre engrais est inférieur à 3,6 kg.
+#   - M4 : possible si l'écart réel entre engrais est inférieur à 4 kg, ou si
+#     l'écart-type ajusté est plus grand que prévu.
