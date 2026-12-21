@@ -33,7 +33,7 @@ ANOVA et tukey avec H0 : rendements moyens égaux
 
 ## M5 — Prévision
 
-régregression lineaire + intervalle de confiance
+régression lineaire + intervalle de prédiction
 
 # Bilan critique
 
