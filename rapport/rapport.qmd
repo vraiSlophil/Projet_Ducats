@@ -7,6 +7,45 @@ format: pdf
 
 # Plan d'acquisition
 
+Le budget est de 1 400 DL pour au plus 4 commandes. Le plan repose sur deux ensembles d'arbres : un **échantillon tiré au hasard** (laboratoire et inspection) pour M1, M2 et M3, et une **expérience** sur l'engrais pour M4 et M5. Les effectifs sont calculés dans `R/00_plan_acquisition.R` à partir de l'échantillon d'appel, qui n'entre dans aucune analyse finale. Risque 5 %, puissance 80 %.
+
+## Hypothèses et effectifs
+
+| Paramètre | Valeur retenue | Origine |
+|:------------------------|:----------------------|:------------------------------------------|
+| Écart-type du sucre | 1,59 °Brix (prudent : 2) | échantillon d'appel, IC 95 % [1,13 ; 2,71] |
+| Écart-type du rendement ajusté sur âge, altitude, irrigation | 4,65 kg (prudents : 6, 7) | échantillon d'appel, 8 ddl, IC 95 % [3,1 ; 8,9] |
+| Proportion de tavelure | 8 % | choix : 2/12 observés, IC de Wilson [4,7 % ; 44,8 %] |
+| Écarts minimaux d'intérêt | 0,8 °Brix (M3) ; 4 kg (M4) | 5 % du sucre moyen ; 18 % du rendement moyen |
+
+| Mission | Outil | Effectif nécessaire | Précision avec le plan |
+|:---------|:------------------------------|:-----------------|:---------------------|
+| M1 | IC de Student : $t_{0,975;\,n-1}\,s/\sqrt{n} \leq 0,5$ | 42 ($s = 1,59$) ; 64 ($s = 2$) | marge 0,40 °Brix si $s = 2$ |
+| M2 | test binomial exact, $H_1 : p < 0,15$ | 136 ($p = 8\,\%$) | puissance 82 % (145 arbres) |
+| M3 | Welch unilatéral, `power.t.test` | 51 par variété | écart détectable 0,80 °Brix |
+| M4 | deux à deux, Bonferroni, `power.t.test` | 30 par engrais | 4,0 kg ; 6,0 kg si $\sigma = 7$ |
+| M5 | régression multiple, intervalle de prédiction | arbres de M4 | $\pm$ 9,6 kg par arbre |
+
+Les écarts-types viennent de 12 arbres : ils sont fragiles, d'où les cas prudents, comparés aux valeurs observées dans le bilan. Pour M2, `power.prop.test` compare deux échantillons (111 arbres par groupe pour $p = 5\,\%$, contre 60 ici) : on dimensionne avec le test binomial exact. Pour M4, on compare les engrais deux à deux, car la recommandation exige de savoir lequel est le meilleur (figure en annexe).
+
+## Mode d'acquisition
+
+- **Aucun ciblage pour M1 à M3**, pour des résultats valables pour toute la Lorraine. Laboratoire et inspection sur un même arbre coûtent 6 DL et servent trois missions.
+- **Une expérience pour M4.** Dans l'échantillon d'appel, les 4 arbres irrigués reçoivent tous l'engrais minéral, et l'âge moyen va de 15,3 ans (minéral) à 28,8 ans (aucun engrais) : une comparaison par observation mélangerait ces effets. L'attribution au hasard isole celui de l'engrais.
+- **Pas de ciblage de l'expérience**, contrairement au plan initial. L'ajustement sur la fiche réduit autant la variabilité (4,65 kg contre 4,86 kg ciblé) sans les 2 DL par arbre, qui ne seraient rentables que sous 4,10 kg. La recommandation vaut ainsi pour toute la Lorraine, et l'expérience contient des arbres irrigués, nécessaires à M5.
+- **M5 réutilise l'expérience**, dont les arbres sont tirés au hasard dans le registre. Limite : rendements de la saison suivante, sous un engrais imposé ; l'irrigation n'y sera qu'une association.
+
+## Plan de commandes
+
+| N° | Contenu | Coût (DL) | Solde (DL) | Missions |
+|:---|:----------------------------------------|:--------------------|:-------|:-------------|
+| 1 | 60 arbres au hasard, laboratoire + inspection | 20 + 60 × 6 = 380 | 1 020 | M1, M2, M3 |
+| 2 | expérience, 90 arbres (30 par engrais), sans ciblage | 20 + 90 × 7 = 650 | 370 | M4, M5 |
+| 3 | 40 arbres au hasard, laboratoire + inspection | 20 + 40 × 6 = 260 | 110 | M1, M2, M3 |
+| 4 | 45 arbres au hasard, inspection seule | 20 + 45 × 2 = 110 | 0 | M2 |
+
+Les commandes 1 et 2 sont indépendantes et partent ensemble. La suite obéit à des **règles d'arrêt pour futilité** : on cesse de dépenser pour une mission qui ne peut plus conclure, mais chaque test est fait une seule fois, sur tous les arbres. Avec 145 arbres inspectés, $H_0$ est rejetée si au plus 14 sont tavelés ; si la livraison 1 en compte déjà 15, la commande 3 part sans inspection (220 DL) et les 150 DL restants vont au laboratoire pour M3.
+
 # Journal des commandes
 
 # Analyses
@@ -38,3 +77,5 @@ régregression lineaire + intervalle de confiance
 # Bilan critique
 
 # Annexes
+
+![Puissance de M4 selon le nombre d'arbres par engrais, pour un écart de 4 kg (comparaisons deux à deux, Bonferroni).](figures/plan_puissance_m4.png){width=60%}
