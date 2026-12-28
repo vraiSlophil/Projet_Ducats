@@ -76,14 +76,39 @@ cat("effet de l'âge courbe ?          : p =", round(p_ajout(. ~ . + I(age^2)), 
 cat("interaction irrigation-engrais ? : p =",
     round(p_ajout(. ~ . + irrigation:engrais), 3), "\n")
 
-png("rapport/figures/m4_ancova_residus.png", width = 1800, height = 900, res = 200)
-par(mfrow = c(1, 2))
-plot(fitted(ancova), residus_ancova, xlab = "Valeurs ajustées (kg)",
+# Comparaison graphique avec l'ANOVA (même modèle que dans R/40_M4_engrais.R) :
+# les deux modèles sont superposés, l'ANOVA en cercles vides, l'ANCOVA en points
+# pleins.
+
+anova_m4      <- aov(rendement_kg ~ irrigation * engrais, data = experience)
+residus_anova <- residuals(anova_m4)
+
+COULEUR_ANOVA  <- "firebrick"
+COULEUR_ANCOVA <- "steelblue"
+
+limites_x <- range(fitted(anova_m4), fitted(ancova))
+limites_y <- range(residus_anova, residus_ancova)
+
+png("rapport/figures/m4_ancova_residus.png", width = 1800, height = 950, res = 200)
+par(mfrow = c(1, 2), mar = c(4.5, 4.5, 3, 1))
+
+plot(fitted(ancova), residus_ancova, col = COULEUR_ANCOVA, pch = 19, cex = 0.8,
+     xlim = limites_x, ylim = limites_y, xlab = "Valeurs ajustées (kg)",
      ylab = "Résidus (kg)", main = "Résidus et valeurs ajustées")
+points(fitted(anova_m4), residus_anova, col = COULEUR_ANOVA)
 abline(h = 0, lty = 2)
-qqnorm(residus_ancova, main = "QQ-plot des résidus",
-       xlab = "Quantiles théoriques", ylab = "Quantiles observés")
-qqline(residus_ancova, lty = 2)
+
+qq_anova  <- qqnorm(residus_anova, plot.it = FALSE)
+qq_ancova <- qqnorm(residus_ancova, plot.it = FALSE)
+
+plot(qq_anova, col = COULEUR_ANOVA, ylim = limites_y,
+     xlab = "Quantiles théoriques", ylab = "Quantiles observés (kg)",
+     main = "QQ-plot des résidus")
+points(qq_ancova, col = COULEUR_ANCOVA, pch = 19, cex = 0.8)
+qqline(residus_anova, col = COULEUR_ANOVA, lty = 2)
+qqline(residus_ancova, col = COULEUR_ANCOVA, lty = 2)
+legend("topleft", bty = "n", legend = c("ANOVA", "ANCOVA"),
+       col = c(COULEUR_ANOVA, COULEUR_ANCOVA), pch = c(1, 19))
 invisible(dev.off())
 
 # RÉSULTAT : Shapiro p = 0,99 ; Levene p = 0,89 ; pentes p = 0,91 ;
@@ -134,6 +159,44 @@ print(round(resultats_ancova, 4))
 # intervalles plus étroits. Toujours aucun gain démontré pour le minéral.
 
 
+# Les écarts des deux modèles sur le même graphique : un intervalle qui touche la
+# ligne 0 signifie que la différence n'est pas démontrée.
+
+paires      <- c("organique - aucun", "organique - mineral", "mineral - aucun")
+tukey_anova <- TukeyHSD(anova_m4, "engrais", conf.level = 1 - ALPHA)$engrais
+
+# TukeyHSD() ne donne que « mineral-organique » : on change le signe, ce qui
+# inverse aussi les deux bornes de l'intervalle.
+ecarts_anova <- rbind(
+  tukey_anova["organique-aucun", c("diff", "lwr", "upr")],
+  -tukey_anova["mineral-organique", c("diff", "upr", "lwr")],
+  tukey_anova["mineral-aucun", c("diff", "lwr", "upr")]
+)
+ecarts_ancova <- as.matrix(resultats_ancova[paires, c("ecart", "bas", "haut")])
+
+# arrows() avec angle = 90 et code = 3 trace une barre fermée aux deux bouts.
+hauteurs <- 3:1
+decalage <- 0.12
+
+png("rapport/figures/m4_ancova_comparaison.png", width = 1600, height = 850, res = 200)
+par(mar = c(4.5, 9, 3, 1))
+plot(NULL, xlim = range(ecarts_anova, ecarts_ancova), ylim = c(0.6, 3.6), yaxt = "n",
+     xlab = "Écart de rendement (kg/arbre)", ylab = "",
+     main = "Écarts entre engrais, IC simultanés à 95 %")
+axis(2, at = hauteurs, las = 1,
+     labels = c("organique - aucun", "organique - minéral", "minéral - aucun"))
+abline(v = 0, lty = 2)
+arrows(ecarts_anova[, 2], hauteurs + decalage, ecarts_anova[, 3], hauteurs + decalage,
+       angle = 90, code = 3, length = 0.05, col = COULEUR_ANOVA, lwd = 2)
+points(ecarts_anova[, 1], hauteurs + decalage, col = COULEUR_ANOVA, pch = 21, bg = "white")
+arrows(ecarts_ancova[, 2], hauteurs - decalage, ecarts_ancova[, 3], hauteurs - decalage,
+       angle = 90, code = 3, length = 0.05, col = COULEUR_ANCOVA, lwd = 2)
+points(ecarts_ancova[, 1], hauteurs - decalage, col = COULEUR_ANCOVA, pch = 19)
+legend("topleft", bty = "n", legend = c("ANOVA (Tukey)", "ANCOVA (Bonferroni)"),
+       col = c(COULEUR_ANOVA, COULEUR_ANCOVA), pch = c(21, 19), lwd = 2, cex = 0.8)
+invisible(dev.off())
+
+
 # --- 4. Et avec l'exposition et la variété ? ---------------------------------
 #
 # Ces deux variables n'étaient pas annoncées dans le plan. On ne change donc pas
@@ -179,19 +242,28 @@ ages         <- c(min(experience$age), max(experience$age))
 noms_engrais <- levels(experience$engrais)
 couleurs     <- c(aucun = "grey40", organique = "darkgreen", mineral = "darkorange")
 
+# Pour rester lisible en noir et blanc, chaque engrais a aussi son type de trait
+# et sa forme de point : pleine si l'arbre est irrigué, vide sinon.
+traits         <- c(aucun = "dotted", organique = "solid", mineral = "dashed")
+formes_pleines <- c(aucun = 19, organique = 17, mineral = 15)
+formes_vides   <- c(aucun = 1, organique = 2, mineral = 0)
+
+noms_arbres <- as.character(experience$engrais)
+formes      <- ifelse(experience$irrigation == "oui",
+                      formes_pleines[noms_arbres], formes_vides[noms_arbres])
+
 png("rapport/figures/m4_ancova_age.png", width = 1400, height = 1000, res = 200)
 plot(experience$age, experience$rendement_kg,
-     col = couleurs[as.character(experience$engrais)],
-     pch = ifelse(experience$irrigation == "oui", 19, 1),
+     col = couleurs[noms_arbres], pch = formes, ylim = c(5, 50),
      xlab = "Âge (années)", ylab = "Rendement (kg/arbre)",
      main = "Rendement selon l'âge et l'engrais")
 for (nom in noms_engrais) {
   profil <- data.frame(age = ages, altitude = mean(experience$altitude),
                        irrigation = "non", engrais = nom)
-  lines(ages, predict(ancova, profil), col = couleurs[nom], lwd = 2)
+  lines(ages, predict(ancova, profil), col = couleurs[nom], lty = traits[nom], lwd = 2.5)
 }
 legend("topleft", bty = "n", cex = 0.8,
-       legend = c("aucun", "organique", "minéral", "irrigué", "non irrigué"),
-       col = c(couleurs, "black", "black"), lty = c(1, 1, 1, NA, NA),
-       pch = c(NA, NA, NA, 19, 1))
+       legend = c("aucun", "organique", "minéral"),
+       col = couleurs, lty = traits, lwd = 2, seg.len = 4, pch = formes_pleines)
+legend("top", bty = "n", cex = 0.8, legend = c("plein : irrigué", "vide : non irrigué"))
 invisible(dev.off())

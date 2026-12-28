@@ -103,10 +103,10 @@ cat("Levene, égalité des variances : p =", round(levene_m4[1, "Pr(>F)"], 3), "
 
 png("rapport/figures/m4_residus.png", width = 1800, height = 900, res = 200)
 par(mfrow = c(1, 2))
-plot(fitted(modele_m4), residus_m4, xlab = "Valeurs ajustées (kg)",
+plot(fitted(modele_m4), residus_m4, col = "firebrick", xlab = "Valeurs ajustées (kg)",
      ylab = "Résidus (kg)", main = "Résidus et valeurs ajustées")
 abline(h = 0, lty = 2)
-qqnorm(residus_m4, main = "QQ-plot des résidus",
+qqnorm(residus_m4, col = "firebrick", main = "QQ-plot des résidus",
        xlab = "Quantiles théoriques", ylab = "Quantiles observés")
 qqline(residus_m4, lty = 2)
 invisible(dev.off())
@@ -115,7 +115,7 @@ invisible(dev.off())
 # CONCLUSION : aucune des deux conditions n'est rejetée, on garde l'ANOVA.
 
 
-# Le QQ-plot dessine pourtant un léger S : les résidus extrêmes sont moins
+# Le QQ-plot dessine pourtant une sigmoïde : les résidus extrêmes sont moins
 # extrêmes que ceux d'une loi normale. Une variable oubliée peut donner cette
 # forme. On regarde donc si les résidus dépendent de l'âge.
 
