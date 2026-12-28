@@ -6,11 +6,11 @@ format: pdf
 
 *Calculs et figures : `R/50_M5_prevision.R` (régression simple) et `R/51_M5_regression_multiple.R` (régression multiple).*
 
-**Réponse.** Sans irrigation, un arbre de ce verger devrait donner environ **17 kg**, le plus souvent **entre 9,5 et 24,3 kg**. Les arbres irrigués produisent environ 8 kg de plus à caractéristiques égales, mais **nos données ne permettent pas de promettre ce gain au producteur** : l'irrigation n'a pas été attribuée au hasard, et aucun de nos arbres irrigués ne pousse à 400 m.
+**Réponse.** Sans irrigation, un arbre de ce verger devrait donner environ **17 kg** (intervalle de prédiction à 95 % : **[9,5 ; 24,3]**). Les arbres irrigués produisent environ 8 kg de plus à caractéristiques égales, mais **nos données ne permettent pas de promettre ce gain au producteur** : l'irrigation n'a pas été attribuée au hasard, et aucun de nos arbres irrigués ne pousse à 400 m.
 
 ## À quels arbres comparer le verger ?
 
-Le verger a 15 ans, à 400 m, exposé sud, sans irrigation ni engrais. Nous gardons les **20 arbres** de l'expérience qui n'ont reçu ni eau ni engrais. Ils ont de 5 à 29 ans : 15 ans se trouve bien parmi les âges observés, nous n'extrapolons pas.
+Le verger a 15 ans, à 400 m, exposé au sud, sans irrigation ni engrais. Nous gardons les **20 arbres** de l'expérience qui n'ont reçu ni eau ni engrais. Ils ont de 5 à 29 ans : 15 ans se trouve bien parmi les âges observés, nous n'extrapolons pas.
 
 ## Prédire avec l'âge seul
 
@@ -18,11 +18,17 @@ La régression linéaire simple (CM6) cherche la droite qui passe au plus près 
 
 $$\text{rendement} = 9{,}6 + 0{,}49 \times \text{âge}$$
 
-Chaque année d'âge s'accompagne en moyenne de 0,49 kg de plus (IC à 95 % : [0,27 ; 0,70], $p < 0,001$). L'âge explique 56 % de la variation du rendement ($R^2 = 0,56$). La normalité des résidus n'est pas rejetée (Shapiro-Wilk, $p = 0,20$).
+Chaque année d'âge s'accompagne en moyenne de 0,49 kg de plus (IC à 95 % : [0,27 ; 0,70], $p < 0{,}001$). L'âge explique 56 % de la variation du rendement ($R^2 = 0{,}56$).
 
-À 15 ans, la droite prédit $9,6 + 0,49 \times 15 \approx$ **16,9 kg**.
+À 15 ans, la droite prédit $9{,}6 + 0{,}49 \times 15 \approx$ **16,9 kg**.
 
-![Rendement selon l'âge, arbres sans eau ni engrais. La ligne verticale marque 15 ans.](figures/m5_regression_simple.png)
+![Rendement selon l'âge, arbres sans eau ni engrais. La ligne verticale marque 15 ans : on y lit la prévision et ses deux intervalles.](figures/m5_regression_simple.png)
+
+**Conditions d'application.** La normalité des résidus n'est pas rejetée (Shapiro-Wilk, $p = 0{,}20$). Le QQ-plot dessine pourtant une courbe légèrement sigmoïde, comme celle de l'ANOVA de la mission 4, où l'âge avait été oublié.
+
+![Résidus de la régression simple. À droite, les points extrêmes s'écartent un peu de la droite.](figures/m5_residus_simple.png)
+
+**Avons-nous encore oublié une variable ?** Nous avons fait la même recherche. Cette fois, rien n'est démontré : ni une courbure de l'effet de l'âge ($p = 0{,}30$), ni un lien des résidus avec l'altitude ($p = 0{,}33$) ou l'exposition ($p = 0{,}79$). Avec 20 arbres, un petit effet peut toutefois nous échapper, et un QQ-plot est rarement bien aligné. Nous gardons ce modèle.
 
 ## Quelle confiance accorder à ce chiffre ?
 
@@ -33,7 +39,7 @@ Chaque année d'âge s'accompagne en moyenne de 0,49 kg de plus (IC à 95 % : [0
 
 Le producteur demande un rendement par arbre : c'est l'intervalle de prédiction qui lui répond. Il est plus large, car deux arbres du même âge ne produisent pas la même quantité. Acheter plus d'arbres préciserait la moyenne, mais ne supprimerait pas cette variabilité.
 
-**Et la variété ?** Le producteur ne la précise pas. Une fois l'âge pris en compte, Metz et Nancy ne diffèrent pas de façon démontrée (test de Welch sur les résidus, $p = 0,65$) : une seule prévision suffit.
+**Et la variété ?** Le producteur ne la précise pas. Une fois l'âge pris en compte, Metz et Nancy ne diffèrent pas de façon démontrée (test de Welch sur les résidus, $p = 0{,}65$) : une seule prévision suffit.
 
 ## Et s'il installait l'irrigation ?
 
@@ -53,7 +59,7 @@ La régression simple laisse deux questions ouvertes :
 - **elle ignore une partie du profil** : elle donne la même prévision à 170 m et à 400 m, au sud ou ailleurs ;
 - **elle ne sépare pas l'irrigation du reste.**
 
-La **régression multiple** répond à ces deux points. Elle suit le même principe, avec plusieurs variables à la fois : chaque coefficient mesure l'effet d'une variable, les autres restant égales. Le cours la cite sans la développer ; nous l'utilisons donc en complément.
+La **régression multiple** répond à ces deux points. Elle suit le même principe, avec plusieurs variables à la fois : chaque coefficient mesure l'écart de rendement associé à une variable, les autres restant égales. Le cours la cite sans la développer ; nous l'utilisons donc en complément.
 
 ## Quelles variables ajouter, et pourquoi ?
 
@@ -63,7 +69,7 @@ Ajouter des variables jusqu'à obtenir un résultat qui plaît fausserait l'anal
 |:------------|:------------------------------------------------------------------|
 | Âge | Déjà utile dans la régression simple ; le verger a 15 ans |
 | Altitude | Le verger est à 400 m, nos arbres à 311 m en moyenne, et les arbres irrigués sont plus bas que les autres |
-| Exposition | Le verger est exposé sud, contre 38 % de nos arbres |
+| Exposition | Le verger est exposé au sud, alors que seuls 38 % de nos arbres le sont |
 | Irrigation | C'est la seconde question du producteur |
 | Engrais | L'inclure permet d'utiliser les 90 arbres au lieu de 20 |
 | Variété | Inconnue pour ce verger : il faut savoir si elle change la réponse |
@@ -72,17 +78,21 @@ Le département est écarté, car le sujet ne le donne pas pour ce verger. Nous 
 
 ## Résultats de la régression multiple
 
-| Variable | Effet, les autres étant égales | IC à 95 % | $p$ |
-|:---------------------|:---------------------|:---------------|-------:|
+| Variable | Écart de rendement, les autres étant égales | IC à 95 % | $p$ |
+|:---------------------------------------------|:------------------------|:---------------|----------:|
 | Âge | +0,49 kg par année | [0,39 ; 0,59] | < 0,001 |
 | Altitude | −1,7 kg pour 100 m | [−2,8 ; −0,6] | 0,004 |
-| Exposition sud | +2,8 kg | [1,1 ; 4,6] | 0,002 |
-| Irrigation | +8,3 kg | [6,0 ; 10,6] | < 0,001 |
-| Engrais organique | +5,0 kg | [2,9 ; 7,1] | < 0,001 |
-| Engrais minéral | +2,1 kg | [−0,1 ; 4,2] | 0,059 |
-| Variété Nancy | +0,05 kg | [−1,7 ; 1,8] | 0,95 |
+| Exposition sud (par rapport aux autres) | +2,8 kg | [1,1 ; 4,6] | 0,002 |
+| Irrigation (par rapport à non irrigué) | +8,3 kg | [6,0 ; 10,6] | < 0,001 |
+| Engrais organique (par rapport à aucun) | +5,0 kg | [2,9 ; 7,1] | < 0,001 |
+| Engrais minéral (par rapport à aucun) | +2,1 kg | [−0,1 ; 4,2] | 0,059 |
+| Variété Nancy (par rapport à Metz) | +0,05 kg | [−1,7 ; 1,8] | 0,95 |
 
-Le modèle explique 77 % de la variation du rendement. La normalité des résidus n'est pas rejetée ($p = 0,66$). L'effet de l'âge pourrait être légèrement courbe ($p = 0,056$) : la droite reste une approximation.
+Le modèle explique 77 % de la variation du rendement. La normalité des résidus n'est pas rejetée ($p = 0{,}66$). L'effet de l'âge pourrait être légèrement courbe ($p = 0{,}056$) : la droite reste une approximation.
+
+Sur le graphique, les résidus des deux modèles ont à peu près la même hauteur : ajouter des variables n'a pas réduit l'erreur. Le QQ-plot de la régression multiple garde lui aussi une forme légèrement sigmoïde.
+
+![Résidus de la régression simple (cercles rouges vides, 20 arbres) et de la régression multiple (points bleus pleins, 90 arbres).](figures/m5_residus_multiple.png)
 
 Pour ce verger, le modèle prévoit :
 
@@ -104,7 +114,7 @@ Non, pour deux raisons.
 1. **L'irrigation n'a pas été tirée au sort**, contrairement à l'engrais. Les producteurs l'ont choisie, peut-être sur de meilleurs sols ou dans des vergers mieux suivis. Le modèle corrige ce que la fiche contient, pas ce qu'elle ignore. Nous observons un **lien**, pas une cause.
 2. **Aucun arbre irrigué n'est à 400 m** : le plus haut est à 366 m. La prévision avec irrigation est une extrapolation.
 
-![Rendement selon l'altitude : aucun arbre irrigué au niveau du verger.](figures/m5_irrigation_altitude.png)
+![Rendement selon l'altitude. Aucun arbre irrigué (point plein) n'atteint 400 m, l'altitude du verger.](figures/m5_irrigation_altitude.png)
 
 Pour conclure, il faudrait attribuer l'irrigation au hasard à des arbres situés autour de 400 m. Le catalogue de la Coopérative ne le permet pas : seul l'engrais peut être attribué au hasard. Même avec un budget plus grand, cette question resterait donc sans réponse causale.
 
@@ -113,7 +123,3 @@ Pour conclure, il faudrait attribuer l'irrigation au hasard à des arbres situé
 - **Une seule saison** : une année de gel ou de sécheresse donnerait d'autres rendements.
 - **Un arbre, pas un verger** : l'intervalle vaut pour un arbre pris au hasard. Les arbres d'un même verger partagent leur sol et leurs soins, ce que nos données ne décrivent pas.
 - **Peu d'arbres dans l'analyse principale** : 20 seulement, choisis pour ressembler au verger.
-
-![Conditions d'application, régression simple.](figures/m5_residus_simple.png)
-
-![Conditions d'application, régression multiple.](figures/m5_residus_multiple.png)
