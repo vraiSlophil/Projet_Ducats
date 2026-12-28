@@ -66,15 +66,32 @@ cat("Shapiro-Wilk sur les résidus : p =",
 
 png("rapport/figures/m5_residus_simple.png", width = 1800, height = 900, res = 200)
 par(mfrow = c(1, 2))
-plot(fitted(regression_simple), residus_simple, xlab = "Valeurs ajustées (kg)",
+plot(fitted(regression_simple), residus_simple, col = "firebrick", xlab = "Valeurs ajustées (kg)",
      ylab = "Résidus (kg)", main = "Résidus et valeurs ajustées")
 abline(h = 0, lty = 2)
-qqnorm(residus_simple, main = "QQ-plot des résidus",
+qqnorm(residus_simple, col = "firebrick", main = "QQ-plot des résidus",
        xlab = "Quantiles théoriques", ylab = "Quantiles observés")
 qqline(residus_simple, lty = 2)
 invisible(dev.off())
 
-# RÉSULTAT : p = 0,20. CONCLUSION : la normalité n'est pas rejetée.
+# Le QQ-plot dessine une légère sigmoïde, comme en mission 4. On cherche si une
+# variable oubliée l'explique (la variété est testée à l'étape 5).
+
+avec_age_carre <- update(regression_simple, . ~ . + I(age^2))
+
+cat("effet de l'âge courbe ?      : p =",
+    round(anova(regression_simple, avec_age_carre)[2, "Pr(>F)"], 2), "\n")
+cat("résidus et altitude          : corrélation",
+    round(cor(residus_simple, comparables$altitude), 2), ", p =",
+    round(cor.test(residus_simple, comparables$altitude)$p.value, 2), "\n")
+cat("résidus et exposition        : p =",
+    round(t.test(residus_simple ~ comparables$exposition)$p.value, 2), "\n")
+
+# RÉSULTAT : Shapiro p = 0,20 ; âge courbe p = 0,30 ; altitude p = 0,33 ;
+#            exposition p = 0,79.
+# CONCLUSION : la normalité n'est pas rejetée, et aucune variable n'explique la
+# forme du QQ-plot de façon démontrée. Avec 20 arbres, un petit effet peut
+# toutefois échapper à ces tests.
 
 
 # --- 4. Prédiction à 15 ans --------------------------------------------------

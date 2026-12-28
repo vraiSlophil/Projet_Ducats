@@ -15,7 +15,7 @@
 #   age        : déjà dans la régression simple, le verger a 15 ans
 #   altitude   : le verger est à 400 m, nos arbres à 311 m en moyenne ; les
 #                arbres irrigués sont plus bas que les autres
-#   exposition : le verger est exposé sud, comme 38 % de nos arbres
+#   exposition : le verger est exposé au sud, 38 % de nos arbres aussi
 #   irrigation : c'est la seconde question du producteur
 #   engrais    : tiré au sort ; l'inclure permet d'utiliser les 90 arbres
 #   variete    : inconnue pour ce verger, il faut savoir si elle compte
@@ -64,14 +64,41 @@ cat("\nShapiro-Wilk sur les résidus : p =",
 cat("effet de l'âge courbe ?       : p =", round(p_ajout_m5(. ~ . + I(age^2)), 3), "\n")
 cat("effet de l'altitude courbe ?  : p =", round(p_ajout_m5(. ~ . + I(altitude^2)), 3), "\n")
 
-png("rapport/figures/m5_residus_multiple.png", width = 1800, height = 900, res = 200)
-par(mfrow = c(1, 2))
-plot(fitted(regression_multiple), residus_multiple, xlab = "Valeurs ajustées (kg)",
-     ylab = "Résidus (kg)", main = "Résidus et valeurs ajustées")
+# Comparaison avec la régression simple (même modèle que R/50_M5_prevision.R) :
+# cercles vides pour la simple, points pleins pour la multiple.
+
+comparables       <- subset(experience, engrais == "aucun" & irrigation == "non")
+regression_simple <- lm(rendement_kg ~ age, data = comparables)
+residus_simple    <- residuals(regression_simple)
+
+COULEUR_SIMPLE   <- "firebrick"
+COULEUR_MULTIPLE <- "steelblue"
+
+limites_x <- range(fitted(regression_simple), fitted(regression_multiple))
+limites_y <- range(residus_simple, residus_multiple)
+
+png("rapport/figures/m5_residus_multiple.png", width = 1800, height = 950, res = 200)
+par(mfrow = c(1, 2), mar = c(4.5, 4.5, 3, 1))
+
+plot(fitted(regression_multiple), residus_multiple, col = COULEUR_MULTIPLE,
+     pch = 19, cex = 0.8, xlim = limites_x, ylim = limites_y,
+     xlab = "Valeurs ajustées (kg)", ylab = "Résidus (kg)",
+     main = "Résidus et valeurs ajustées")
+points(fitted(regression_simple), residus_simple, col = COULEUR_SIMPLE)
 abline(h = 0, lty = 2)
-qqnorm(residus_multiple, main = "QQ-plot des résidus",
-       xlab = "Quantiles théoriques", ylab = "Quantiles observés")
-qqline(residus_multiple, lty = 2)
+
+qq_simple   <- qqnorm(residus_simple, plot.it = FALSE)
+qq_multiple <- qqnorm(residus_multiple, plot.it = FALSE)
+
+plot(qq_multiple, col = COULEUR_MULTIPLE, pch = 19, cex = 0.8, ylim = limites_y,
+     xlab = "Quantiles théoriques", ylab = "Quantiles observés (kg)",
+     main = "QQ-plot des résidus")
+points(qq_simple, col = COULEUR_SIMPLE)
+qqline(residus_multiple, col = COULEUR_MULTIPLE, lty = 2)
+qqline(residus_simple, col = COULEUR_SIMPLE, lty = 2)
+legend("topleft", bty = "n", cex = 0.8,
+       legend = c("simple (20 arbres)", "multiple (90 arbres)"),
+       col = c(COULEUR_SIMPLE, COULEUR_MULTIPLE), pch = c(1, 19))
 invisible(dev.off())
 
 # RÉSULTAT : Shapiro p = 0,66 ; courbure de l'âge p = 0,056, de l'altitude 0,16.
