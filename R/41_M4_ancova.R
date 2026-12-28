@@ -134,6 +134,43 @@ print(round(resultats_ancova, 4))
 # intervalles plus étroits. Toujours aucun gain démontré pour le minéral.
 
 
+# --- 4. Et avec l'exposition et la variété ? ---------------------------------
+#
+# Ces deux variables n'étaient pas annoncées dans le plan. On ne change donc pas
+# le modèle principal : on vérifie seulement que la conclusion ne dépend pas de
+# leur absence.
+
+ancova_complete     <- update(ancova, . ~ . + exposition + variete)
+ancova_complete_min <- update(ancova_complete, data = donnees_ref_mineral)
+
+cat("\nANCOVA avec l'exposition et la variété :\n")
+print(drop1(ancova_complete, test = "F"))
+
+niveau <- 1 - ALPHA / 3   # Bonferroni, trois comparaisons
+
+verification <- rbind(
+  "organique - aucun"   = c(coef(ancova_complete)["engraisorganique"],
+                            confint(ancova_complete, "engraisorganique", niveau)),
+  "mineral - aucun"     = c(coef(ancova_complete)["engraismineral"],
+                            confint(ancova_complete, "engraismineral", niveau)),
+  "organique - mineral" = c(coef(ancova_complete_min)["engraisorganique"],
+                            confint(ancova_complete_min, "engraisorganique", niveau))
+)
+colnames(verification) <- c("ecart", "bas", "haut")
+print(round(verification, 1))
+cat("écart-type résiduel :", round(sigma(ancova_complete), 2), "kg\n")
+
+# RÉSULTAT
+#   exposition : p = 0,002 (+2,8 kg au sud) ; variété : p = 0,95
+#   organique - aucun   : +5,0 kg [ 2,4 ; 7,6]
+#   minéral   - aucun   : +2,1 kg [-0,6 ; 4,7]
+#   organique - minéral : +3,0 kg [ 0,4 ; 5,5]
+#   écart-type résiduel : 4,0 kg au lieu de 4,2
+#
+# CONCLUSION : l'exposition compte, la variété non. La recommandation ne change
+# pas : l'organique reste devant, sans gain démontré pour le minéral.
+
+
 # --- Figure ------------------------------------------------------------------
 #
 # Droites du modèle pour un arbre non irrigué, à l'altitude moyenne.
