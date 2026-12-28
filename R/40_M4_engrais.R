@@ -137,6 +137,25 @@ cat("corrélation entre résidus et âge :",
 # test reste valable, car l'engrais est tiré au sort, mais il perd en précision.
 # C'est ce qui motive l'ANCOVA (R/41_M4_ancova.R).
 
+# Et les autres variables de la fiche ?
+cat("\nRésidus et altitude   : corrélation",
+    round(cor(residus_m4, experience$altitude), 2), ", p =",
+    round(cor.test(residus_m4, experience$altitude)$p.value, 3), "\n")
+
+for (variable in c("exposition", "variete")) {
+  test <- t.test(residus_m4 ~ experience[[variable]])
+  cat("Résidus et", variable, ": moyennes",
+      paste(levels(experience[[variable]]), round(test$estimate, 1), collapse = " / "),
+      "kg, p =", round(test$p.value, 3), "\n")
+}
+
+# RÉSULTAT
+#   altitude   : corrélation -0,20, p = 0,06
+#   exposition : -1,3 kg (autre) et +2,2 kg (sud), p = 0,006
+#   variété    : -0,2 kg (Metz) et +0,2 kg (Nancy), p = 0,75
+# CONCLUSION : l'ANOVA oublie surtout l'âge, et aussi l'exposition. La variété
+# ne laisse aucune trace visible.
+
 
 # --- 4. Quels engrais diffèrent ? --------------------------------------------
 #
