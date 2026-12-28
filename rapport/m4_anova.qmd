@@ -6,7 +6,7 @@ format: pdf
 
 *Calculs et figures : `R/40_M4_engrais.R`.*
 
-**Réponse.** Nous recommandons l'**engrais organique**. À irrigation comparable, il rapporte en moyenne **4,6 kg de plus par arbre** que l'absence d'engrais (IC à 95 % : [0,8 ; 8,4]) et 4,3 kg de plus que l'engrais minéral ([0,4 ; 8,1]). Nous n'avons démontré aucun gain pour l'engrais minéral.
+**Réponse.** Nous recommandons l'**engrais organique**. À irrigation comparable, il rapporte en moyenne **4,6 kg de plus par arbre** que l'absence d'engrais (IC simultané à 95 % : [0,8 ; 8,4]) et 4,3 kg de plus que l'engrais minéral ([0,4 ; 8,1]). Nous n'avons démontré aucun gain pour l'engrais minéral.
 
 ## Que comparer ?
 
@@ -59,17 +59,19 @@ $H_0$ : le rendement moyen est le même pour les trois engrais. $H_1$ : au moins
 | Interaction | 70 | 2 | 35 | 0,9 | 0,41 | 0,01 |
 | Inexpliqué | 3 266 | 84 | 39 | | | 0,57 |
 
-Chaque variable a sa propre ligne, comparée à la même variation inexpliquée. Pour l'engrais, $F = 198 / 39 = 5,1$.
+Chaque variable a sa propre ligne, comparée à la même variation inexpliquée. Pour l'engrais, $F = 198 / 39 = 5{,}1$.
 
-**Que signifie $p = 0,008$ ?** Si l'engrais n'avait aucun effet, on obtiendrait un $F$ au moins aussi grand dans 0,8 % des expériences seulement. Nous avions fixé le risque de fausse alerte à 5 %, comme dans le reste de l'étude : nous rejetons $H_0$. Ce risque n'entre pas dans le calcul de $p$, il fixe seulement le seuil de décision. À 10 %, le $F$ minimal passerait de 3,1 à 2,4 ; la conclusion serait la même, mais nous accepterions deux fois plus de fausses alertes.
+**Que signifie $p = 0{,}008$ ?** Si l'engrais n'avait aucun effet, on obtiendrait un $F$ au moins aussi grand dans 0,8 % des expériences seulement. Nous avions fixé le risque de fausse alerte à 5 %, comme dans le reste de l'étude : nous rejetons $H_0$.
 
-**L'effet de l'engrais dépend-il de l'eau ?** Rien ne l'indique ($p = 0,41$). Avec 8 à 10 arbres irrigués par engrais, une petite différence pourrait toutefois nous échapper.
+**L'effet de l'engrais dépend-il de l'eau ?** Rien ne l'indique ($p = 0{,}41$). Avec 8 à 10 arbres irrigués par engrais, une petite différence pourrait toutefois nous échapper. Sur le graphique de droite, l'organique a la moyenne la plus haute avec et sans eau. Celui de gauche rappelle combien les arbres d'un même groupe diffèrent entre eux.
 
-**Conditions d'application.** Elles se vérifient sur les résidus. La normalité (Shapiro-Wilk, $p = 0,09$) et l'égalité des variances (Levene, $p = 0,16$) ne sont pas rejetées.
+![Rendement des arbres par engrais (à gauche) et rendement moyen selon l'engrais et l'irrigation (à droite).](figures/m4_moyennes.png)
 
-![Vérification des conditions de l'ANOVA.](figures/m4_residus.png)
+**Conditions d'application.** Elles se vérifient sur les résidus. La normalité (Shapiro-Wilk, $p = 0{,}09$) et l'égalité des variances (Levene, $p = 0{,}16$) ne sont pas rejetées.
 
-**Que nous apprend la forme du QQ-plot ?** Un résidu est l'écart entre le rendement réel d'un arbre et celui que prédit le modèle. Si les résidus suivaient exactement une loi normale, les points du QQ-plot seraient alignés. Ils dessinent ici un léger S (forme sigmoïde) : les plus grands écarts, de −12,7 à +12,2 kg, sont moins extrêmes que prévu. Une variable oubliée peut produire cette forme ; nous avons donc comparé les résidus à l'âge des arbres.
+![Résidus de l'ANOVA. À gauche, une colonne par combinaison d'engrais et d'irrigation. À droite, les points s'écartent de la droite aux deux extrémités.](figures/m4_residus.png)
+
+**Que nous apprend la forme du QQ-plot ?** Un résidu est l'écart entre le rendement réel d'un arbre et celui que prédit le modèle. Si les résidus suivaient exactement une loi normale, les points du QQ-plot seraient alignés. Ils dessinent ici une courbe légèrement sigmoïde : les plus grands écarts, de −12,7 à +12,2 kg, sont moins extrêmes que prévu. Une variable oubliée peut produire cette forme ; nous avons donc comparé les résidus à l'âge des arbres.
 
 | Âge | Arbres | Résidu moyen |
 |:----------------|----:|--------:|
@@ -87,15 +89,13 @@ Le modèle surestime les jeunes arbres et sous-estime les plus vieux (corrélati
 | Exposition | +2,2 kg au sud, −1,3 kg ailleurs | 0,006 |
 | Variété | +0,2 kg pour Nancy, −0,2 kg pour Metz | 0,75 |
 
-L'exposition au sud compte donc aussi, mais moins que l'âge. La variété ne laisse aucune trace visible.
-
-![Rendement par engrais, et moyennes selon l'irrigation.](figures/m4_moyennes.png)
+L'exposition au sud compte donc aussi, mais moins que l'âge. Pour la variété, aucune différence n'est démontrée.
 
 ## Quel engrais fait la différence ?
 
 L'ANOVA dit qu'au moins un engrais diffère, sans dire lequel. Tester les trois paires séparément multiplierait les risques d'erreur. La méthode de Tukey compare toutes les paires en gardant un risque global de 5 %.
 
-| Comparaison | Écart moyen | IC à 95 % | $p$ ajustée | Conclusion |
+| Comparaison | Écart moyen | IC simultané à 95 % | $p$ ajustée | Conclusion |
 |:----------------------|--------:|:--------------|------:|:----------------|
 | organique − aucun | +4,6 kg | [0,8 ; 8,4] | 0,015 | gain démontré |
 | organique − minéral | +4,3 kg | [0,4 ; 8,1] | 0,026 | gain démontré |
@@ -105,8 +105,8 @@ Pour le minéral, l'intervalle contient 0 : nous ne pouvons ni affirmer un gain,
 
 ## Portée et limites
 
-- **Un effet réel, mais moyen.** L'engrais représente 7 % de la variation du rendement ($\eta^2 = 0,07$). Le gain est estimé avec peu de précision : entre 0,8 et 8,4 kg par arbre.
-- **Le choix de la méthode compte.** Sans l'irrigation, l'ANOVA à un facteur donne $p = 0,089$ : nous n'aurions pas pu conclure.
+- **Un effet réel, mais moyen.** L'engrais représente 7 % de la variation du rendement ($\eta^2 = 0{,}07$). Le gain est estimé avec peu de précision : entre 0,8 et 8,4 kg par arbre.
+- **Le choix de la méthode compte.** Sans l'irrigation, l'ANOVA à un facteur donne $p = 0{,}089$ : nous n'aurions pas pu conclure.
 - **57 % de la variation reste inexpliquée.** L'âge, l'altitude et l'exposition n'entrent pas dans cette analyse, et les résidus montrent que l'âge et l'exposition comptent. L'ANCOVA, présentée à part, tient compte de ces variables et aboutit à la même recommandation.
 - **L'irrigation n'a pas été tirée au sort.** Son lien avec le rendement est fort, mais nous ne pouvons pas affirmer qu'elle en est la cause.
 - **Une seule saison, et pas de prix.** Nous ne savons rien de l'effet sur plusieurs années, ni du coût des engrais. Le producteur doit comparer ce coût à la valeur d'environ 4,6 kg de fruits par arbre.

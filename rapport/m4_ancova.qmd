@@ -12,7 +12,9 @@ format: pdf
 
 Notre ANOVA à deux facteurs laisse 57 % de la variation du rendement inexpliquée. Or la fiche de chaque arbre, déjà payée, donne aussi son âge et son altitude. Un arbre de 30 ans produit bien plus qu'un arbre de 5 ans : tant que l'âge n'est pas pris en compte, cet écart passe pour du hasard et rend l'effet de l'engrais plus difficile à mesurer.
 
-Les résidus de l'ANOVA, c'est-à-dire ce qu'elle n'explique pas, le confirment. Leur QQ-plot dessine un léger S au lieu d'une droite, et leur moyenne augmente avec l'âge.
+Les résidus de l'ANOVA, c'est-à-dire ce qu'elle n'explique pas, le confirment. Leur QQ-plot dessine une courbe légèrement sigmoïde au lieu d'une droite, et leur moyenne augmente avec l'âge.
+
+![ANOVA : résidus et QQ-plot. Les points s'écartent de la droite aux deux extrémités.](figures/m4_residus.png)
 
 | Âge | Arbres | Résidu moyen de l'ANOVA |
 |:----------------|----:|--------:|
@@ -45,14 +47,14 @@ L'ANCOVA n'a pas été vue en cours. Nous l'utilisons en complément pour quatre
 
 $H_0$ : à âge, altitude et irrigation égaux, le rendement moyen est le même pour les trois engrais.
 
-| Variable | Effet estimé | $F$ | $p$ |
-|:----------------|:--------------------------|-----:|--------:|
-| **Engrais** | voir ci-dessous | **10,1** | **< 0,001** |
+| Variable | Écart de rendement estimé | $F$ | $p$ |
+|:-----------|:-------------------------------------------------------------------|------:|----------:|
+| **Engrais** | organique +4,8 kg, minéral +1,5 kg (par rapport à aucun) | **10,1** | **< 0,001** |
 | Âge | +0,50 kg par année | 93,8 | < 0,001 |
 | Altitude | −1,7 kg pour 100 m de plus | 8,2 | 0,005 |
-| Irrigation | +8,2 kg | 48,5 | < 0,001 |
+| Irrigation | +8,2 kg (par rapport à non irrigué) | 48,5 | < 0,001 |
 
-Le modèle explique 74 % de la variation du rendement ($R^2 = 0,74$), contre 43 % pour l'ANOVA. L'écart associé à l'irrigation reste un **lien** et non un effet prouvé, car l'eau n'a pas été attribuée au hasard.
+Le modèle explique 74 % de la variation du rendement ($R^2 = 0{,}74$), contre 43 % pour l'ANOVA. L'écart associé à l'irrigation reste un **lien** et non un effet prouvé, car l'eau n'a pas été attribuée au hasard.
 
 ## Quel engrais fait la différence ?
 
@@ -66,7 +68,11 @@ La méthode de Tukey, telle que R la propose, ne convient pas à un modèle qui 
 
 Les conclusions sont les mêmes, avec des intervalles environ 30 % plus étroits. Une fois l'altitude et l'âge pris en compte, le minéral remonte un peu, mais son gain n'est toujours pas démontré.
 
-![Rendement selon l'âge et l'engrais. Droites du modèle pour un arbre non irrigué, à l'altitude moyenne.](figures/m4_ancova_age.png)
+![Écarts entre engrais selon les deux modèles. Un intervalle qui contient 0 : différence non démontrée.](figures/m4_ancova_comparaison.png)
+
+Le graphique suivant montre ce que compare l'ANCOVA. Les trois droites montent avec l'âge et sont parallèles : l'écart vertical entre deux droites est l'écart entre deux engrais, à âge égal. Celle de l'organique est au-dessus des deux autres.
+
+![Rendement selon l'âge et l'engrais. Un point par arbre, plein s'il est irrigué, vide sinon. Droites du modèle pour un arbre non irrigué, à l'altitude moyenne.](figures/m4_ancova_age.png)
 
 ## Que faut-il supposer en échange ?
 
@@ -80,7 +86,9 @@ Un modèle plus riche repose sur plus d'hypothèses. Nous les avons testées, et
 | L'effet de l'âge est une droite | ajout de l'âge au carré | 0,17 |
 | L'engrais agit pareil avec et sans eau | interaction irrigation × engrais | 0,73 |
 
-Un test qui ne rejette pas une hypothèse ne la prouve pas, mais les graphiques des résidus ne montrent pas non plus d'anomalie. Le S observé sur le QQ-plot de l'ANOVA a presque disparu : une fois l'âge et l'altitude pris en compte, les points suivent la droite.
+Un test qui ne rejette pas une hypothèse ne la prouve pas, mais les graphiques des résidus ne montrent pas non plus d'anomalie. La forme sigmoïde observée sur le QQ-plot de l'ANOVA a presque disparu : une fois l'âge et l'altitude pris en compte, les points suivent la droite. Les résidus sont aussi plus resserrés autour de 0, car l'ANCOVA explique une plus grande part du rendement.
+
+![Résidus de l'ANOVA (cercles rouges vides) et de l'ANCOVA (points bleus pleins).](figures/m4_ancova_residus.png)
 
 ## Et l'exposition et la variété ?
 
@@ -92,10 +100,8 @@ La fiche contient deux autres variables, que notre plan n'annonçait pas. Les aj
 | organique − minéral | +3,3 [0,6 ; 6,0] | +3,0 [0,4 ; 5,5] |
 | minéral − aucun | +1,5 [−1,2 ; 4,2] | +2,1 [−0,6 ; 4,7] |
 
-Les arbres exposés au sud produisent 2,8 kg de plus ($p = 0,002$), mais la variété ne change rien ($p = 0,95$). **La recommandation reste la même**, et la précision s'améliore à peine : l'écart-type résiduel passe de 4,2 à 4,0 kg.
+Les arbres exposés au sud produisent 2,8 kg de plus ($p = 0{,}002$), mais aucune différence n'est démontrée entre les variétés ($p = 0{,}95$). **La recommandation reste la même**, et la précision s'améliore à peine : l'écart-type résiduel passe de 4,2 à 4,0 kg.
 
 ## Conclusion
 
 Les deux méthodes recommandent l'engrais organique. L'ANOVA suffit pour répondre avec les outils du cours. L'ANCOVA montre que la réponse ne vient pas de différences d'âge ou d'altitude entre les groupes, et donne une estimation plus précise du gain : entre 2,1 et 7,5 kg par arbre. Les autres limites restent les mêmes : une seule saison observée, et le prix des engrais inconnu.
-
-![Vérification des conditions de l'ANCOVA.](figures/m4_ancova_residus.png)
