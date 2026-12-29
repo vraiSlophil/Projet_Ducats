@@ -35,5 +35,4 @@ La formule de Student suppose que le sucre suit une loi normale. Rien ne le cont
 ## Portée et limites
 
 - **Une moyenne, pas un arbre.** L'intervalle décrit le taux moyen. Les arbres, eux, vont de 12,6 à 20,6 °Brix.
-- **Une marge plus petite que demandé.** Les mêmes arbres servent aussi aux missions 2 et 3, qui en demandaient davantage : M1 en profite sans coût supplémentaire.
 - **Une seule saison.** Une autre année pourrait donner des fruits plus ou moins sucrés.

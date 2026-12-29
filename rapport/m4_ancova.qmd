@@ -104,4 +104,4 @@ Les arbres exposés au sud produisent 2,8 kg de plus ($p = 0{,}002$), mais aucun
 
 ## Conclusion
 
-Les deux méthodes recommandent l'engrais organique. L'ANOVA suffit pour répondre avec les outils du cours. L'ANCOVA montre que la réponse ne vient pas de différences d'âge ou d'altitude entre les groupes, et donne une estimation plus précise du gain : entre 2,1 et 7,5 kg par arbre. Les autres limites restent les mêmes : une seule saison observée, et le prix des engrais inconnu.
+Les deux méthodes recommandent l'engrais organique. L'ANOVA suffit pour répondre avec les outils du cours. L'ANCOVA montre que la réponse ne vient pas de différences d'âge ou d'altitude entre les groupes, et donne une estimation plus précise du gain : entre 2,1 et 7,5 kg par arbre. Deux limites demeurent : une seule saison observée, et le prix des engrais inconnu.
