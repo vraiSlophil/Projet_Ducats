@@ -120,6 +120,6 @@ Pour conclure, il faudrait attribuer l'irrigation au hasard à des arbres situé
 
 ## Portée et limites
 
-- **Une seule saison** : une année de gel ou de sécheresse donnerait d'autres rendements.
-- **Un arbre, pas un verger** : l'intervalle vaut pour un arbre pris au hasard. Les arbres d'un même verger partagent leur sol et leurs soins, ce que nos données ne décrivent pas.
-- **Peu d'arbres dans l'analyse principale** : 20 seulement, choisis pour ressembler au verger.
+- **Peu d'arbres dans l'analyse principale.** Ils sont 20, sans eau ni engrais comme le verger, mais pas forcément à la même altitude ni à la même exposition.
+- **Un arbre, pas un verger.** L'intervalle vaut pour un arbre pris au hasard. Les arbres d'un même verger partagent leur sol et leurs soins, ce que nos données ne décrivent pas.
+- **Une seule saison.** Une année de gel ou de sécheresse donnerait d'autres rendements.
