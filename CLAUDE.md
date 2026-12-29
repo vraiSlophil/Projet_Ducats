@@ -18,7 +18,7 @@ Projet de cours de statistiques en R. Le sujet est dans `docs/Projet_Ducats.pdf`
 2. Problème posé et choix de la méthode.
 3. Résultats du test, puis taille d'effet.
 4. Conditions d'application, vérifiées sur les résidus du modèle.
-5. Conclusion et limites.
+5. Conclusion et limites. Une limite dit ce que l'étude ne permet pas d'affirmer : un point fort ou un résultat n'y a pas sa place.
 
 - Les transitions posent la question que le lecteur se pose à ce moment-là (« Pourquoi ne pas ajouter l'âge à l'ANOVA ? »), et la section y répond.
 - Justifier chaque variable ajoutée à un modèle **avant** de montrer les résultats.
