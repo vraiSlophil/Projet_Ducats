@@ -26,7 +26,7 @@ Les arbres des deux variétés sont différents : nous avons deux échantillons 
 - $H_0$ : le taux de sucre moyen est le même pour Metz et pour Nancy ;
 - $H_1$ : il est plus élevé pour Metz.
 
-Le test est unilatéral, car la question posée a un sens : Metz est-elle **plus** sucrée ? Ce choix figure dans le plan d'acquisition, écrit avant la livraison.
+Le test est unilatéral, car la question posée a un sens : Metz est-elle **plus** sucrée ?
 
 ## Résultats du test
 
