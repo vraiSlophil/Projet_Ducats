@@ -1,0 +1,55 @@
+---
+title: "M2 — Le label tavelure peut-il être accordé ?"
+lang: fr
+format: pdf
+---
+
+*Calculs et figure : `R/20_M2_tavelure.R`.*
+
+**Réponse.** *À compléter après la livraison de la commande 4. Le test n'a pas encore été fait.*
+
+## Que faut-il prouver ?
+
+Le label exige que **moins de 15 %** des arbres soient atteints de tavelure. C'est ce que le Syndicat veut affirmer, c'est donc l'hypothèse à démontrer :
+
+- $H_0$ : 15 % des arbres sont tavelés, le label n'est pas respecté ;
+- $H_1$ : moins de 15 % des arbres sont tavelés.
+
+Le test est unilatéral, car seule une proportion plus basse que 15 % répond à la question.
+
+## Ne suffit-il pas d'observer moins de 15 % ?
+
+Non. Même si 15 % des arbres du registre étaient tavelés, un tirage au hasard pourrait en contenir un peu moins. Il faut un nombre assez bas pour que le hasard ne suffise plus à l'expliquer.
+
+Nous inspectons **145 arbres tirés au hasard** (commandes 1, 3 et 4). Sous $H_0$, le nombre d'arbres tavelés suit une loi binomiale, et nous en attendons environ 22. Le test binomial exact (CM4) calcule la probabilité d'en trouver aussi peu que nous. Au risque de 5 %, la règle est la suivante.
+
+| Arbres tavelés sur 145 | $p$ | Décision |
+|:-----------------|:---------------|:-----------------------------------------|
+| 14 ou moins | 0,040 au plus | nous pouvons affirmer « moins de 15 % » |
+| 15 ou plus | 0,068 au moins | les données ne permettent pas de conclure |
+
+![Nombre d'arbres tavelés attendu si 15 % des arbres étaient atteints. Les barres foncées sont les résultats assez rares pour rejeter cette hypothèse.](figures/m2_decision.png)
+
+## Pourquoi ne pas avoir testé dès les 100 premiers arbres ?
+
+Tester à 100 arbres, puis de nouveau à 145, donnerait deux chances de conclure à tort : le risque dépasserait 5 %. Nous avons donc fixé la règle à l'avance, et nous ne faisons le test qu'une fois, sur les 145 arbres.
+
+## Avions-nous assez d'arbres ?
+
+La puissance est la probabilité de pouvoir conclure quand le label est réellement respecté. Elle dépend de la vraie proportion d'arbres tavelés.
+
+| Vraie proportion | 5 % | 8 % | 10 % |
+|:-----------------|----:|----:|----:|
+| Puissance avec 145 arbres | 99 % | 82 % | 51 % |
+
+Si la tavelure est rare, nous avons de bonnes chances de conclure. Si elle touche 10 % des arbres, nous n'avons qu'une chance sur deux, alors que le label serait respecté.
+
+## Résultats du test
+
+*À compléter après la livraison de la commande 4 : nombre d'arbres tavelés, proportion, $p$, intervalle de Wilson, décision. Le script les affiche.*
+
+## Portée et limites
+
+- **Ne pas conclure n'est pas refuser le label.** Avec 15 arbres tavelés ou plus, nous dirions que les données ne suffisent pas, et non que le label n'est pas respecté.
+- **Un résultat pour toute la Lorraine.** Les arbres n'ont pas été ciblés. Un verger donné peut être bien plus touché.
+- **Une seule saison.** La tavelure est due à un champignon : une autre année pourrait être différente.
