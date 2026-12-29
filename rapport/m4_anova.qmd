@@ -103,10 +103,11 @@ L'ANOVA dit qu'au moins un engrais diffère, sans dire lequel. Tester les trois 
 
 Pour le minéral, l'intervalle contient 0 : nous ne pouvons ni affirmer un gain, ni l'exclure, puisqu'il pourrait atteindre 4,2 kg.
 
+**L'effet est-il important ?** L'engrais explique 7 % de la variation du rendement ($\eta^2 = 0{,}07$) : c'est un effet moyen.
+
 ## Portée et limites
 
-- **Un effet réel, mais moyen.** L'engrais représente 7 % de la variation du rendement ($\eta^2 = 0{,}07$). Le gain est estimé avec peu de précision : entre 0,8 et 8,4 kg par arbre.
-- **Le choix de la méthode compte.** Sans l'irrigation, l'ANOVA à un facteur donne $p = 0{,}089$ : nous n'aurions pas pu conclure.
-- **57 % de la variation reste inexpliquée.** L'âge, l'altitude et l'exposition n'entrent pas dans cette analyse, et les résidus montrent que l'âge et l'exposition comptent. L'ANCOVA, présentée à part, tient compte de ces variables et aboutit à la même recommandation.
-- **L'irrigation n'a pas été tirée au sort.** Son lien avec le rendement est fort, mais nous ne pouvons pas affirmer qu'elle en est la cause.
-- **Une seule saison, et pas de prix.** Nous ne savons rien de l'effet sur plusieurs années, ni du coût des engrais. Le producteur doit comparer ce coût à la valeur d'environ 4,6 kg de fruits par arbre.
+- **Un gain imprécis.** L'organique rapporte entre 0,8 et 8,4 kg de plus par arbre que l'absence d'engrais. Cet intervalle est large, car 57 % de la variation du rendement reste inexpliquée : l'analyse ne tient pas compte de l'âge, de l'altitude ni de l'exposition. L'ANCOVA, présentée à part, ajoute l'âge et l'altitude, et aboutit à la même recommandation.
+- **Une conclusion sensible à la méthode.** Sans tenir compte de l'irrigation, l'effet de l'engrais ne serait pas démontré ($p = 0{,}089$).
+- **Une seule saison.** Nous ne savons rien de l'effet de l'engrais sur plusieurs années.
+- **Un coût inconnu.** Le producteur doit comparer le prix de l'engrais à la valeur d'environ 4,6 kg de fruits par arbre.
