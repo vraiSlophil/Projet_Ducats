@@ -16,7 +16,7 @@ Les arbres n'ont pas été ciblés. Le résultat vaut donc pour l'ensemble du re
 
 ## Quelle formule utiliser ?
 
-L'écart-type de la population est inconnu : nous l'estimons sur nos arbres. Nous utilisons donc l'intervalle de Student (CM2), qui tient compte de cette incertitude :
+L'écart-type de la population est inconnu : nous l'estimons sur nos arbres. Nous utilisons donc l'intervalle de Student, qui tient compte de cette incertitude :
 
 $$\text{marge} = t \times \frac{s}{\sqrt{n}} = 1{,}98 \times \frac{1{,}37}{\sqrt{100}} = 0{,}27 \text{ °Brix}$$
 
@@ -28,7 +28,7 @@ $$\text{marge} = t \times \frac{s}{\sqrt{n}} = 1{,}98 \times \frac{1{,}37}{\sqrt
 
 ## Pouvons-nous nous fier à cet intervalle ?
 
-La formule de Student suppose que le sucre suit une loi normale. Rien ne le contredit (Shapiro-Wilk, $p = 0{,}85$) : la répartition est à peu près symétrique, et les points du QQ-plot suivent la droite. De plus, avec 100 arbres, le théorème central limite (CM2) rend l'intervalle fiable même si la loi n'est pas tout à fait normale.
+La formule de Student suppose que le sucre suit une loi normale. Rien ne le contredit (Shapiro-Wilk, $p = 0{,}85$) : la répartition est à peu près symétrique, et les points du QQ-plot suivent la droite. De plus, avec 100 arbres, le théorème central limite rend l'intervalle fiable même si la loi n'est pas tout à fait normale.
 
 ![Taux de sucre des 100 arbres. À gauche, le trait plein marque la moyenne et les pointillés l'intervalle de confiance. À droite, les points suivent la droite : la loi normale est plausible.](figures/m1_sucre.png)
 
