@@ -64,4 +64,3 @@ Les arbres de Metz poussent un peu plus haut. Nous avons donc vérifié l'écart
 
 - **Un lien, pas une cause prouvée.** Une différence absente de la fiche, comme le sol, pourrait jouer. Mais la réponse à la question posée ne change pas : en Lorraine, les mirabelles de Metz sont plus sucrées.
 - **Un écart encore imprécis.** Il peut être faible (0,33 °Brix) ou nettement plus grand (1,35 °Brix).
-- **Une étude assez grande.** Avec ces effectifs, nous avions 80 % de chances de détecter un écart de 0,66 °Brix, plus petit que celui observé.
