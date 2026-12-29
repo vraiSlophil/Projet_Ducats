@@ -21,7 +21,7 @@ Metz est devant, mais les arbres d'une même variété diffèrent couramment de 
 
 ## Quel test choisir ?
 
-Les arbres des deux variétés sont différents : nous avons deux échantillons indépendants. Nous utilisons le **test de Welch** (CM4), qui ne suppose pas que les deux variétés varient autant l'une que l'autre.
+Les arbres des deux variétés sont différents : nous avons deux échantillons indépendants. Nous utilisons le **test de Welch**, qui ne suppose pas que les deux variétés varient autant l'une que l'autre.
 
 - $H_0$ : le taux de sucre moyen est le même pour Metz et pour Nancy ;
 - $H_1$ : il est plus élevé pour Metz.
@@ -36,7 +36,7 @@ Le test est unilatéral, car la question posée a un sens : Metz est-elle **plus
 
 Si les deux variétés étaient aussi sucrées l'une que l'autre, un écart au moins aussi grand en faveur de Metz n'arriverait que 7 fois sur 10 000. Nous rejetons $H_0$.
 
-**L'écart est-il important ?** Le $d$ de Cohen (CM3) le compare à la variation entre arbres : 0,64 correspond à un écart moyen. La différence est nette en moyenne, mais beaucoup d'arbres de Nancy sont plus sucrés que certains arbres de Metz.
+**L'écart est-il important ?** Le $d$ de Cohen le compare à la variation entre arbres : 0,64 correspond à un écart moyen. La différence est nette en moyenne, mais beaucoup d'arbres de Nancy sont plus sucrés que certains arbres de Metz.
 
 ## Pouvons-nous nous fier à ce test ?
 
@@ -44,7 +44,7 @@ Le test suppose que le sucre suit une loi normale dans chaque variété. Rien ne
 
 ![Taux de sucre par variété. À gauche, le losange marque la moyenne. À droite, les valeurs les plus basses de Metz (cercles vides) s'écartent de leur droite, celles de Nancy (points pleins) la suivent.](figures/m3_varietes.png)
 
-La conclusion tient pour deux raisons. Avec 44 et 56 arbres, le théorème central limite rend le test fiable même sans normalité. Et le test de Mann-Whitney (CM4), qui ne suppose pas cette normalité, mène au même résultat ($p = 0{,}001$).
+La conclusion tient pour deux raisons. Avec 44 et 56 arbres, le théorème central limite rend le test fiable même sans normalité. Et le test de Mann-Whitney, qui ne suppose pas cette normalité, mène au même résultat ($p = 0{,}001$).
 
 ## L'écart vient-il vraiment de la variété ?
 
