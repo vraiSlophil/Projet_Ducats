@@ -28,6 +28,8 @@ Nous inspectons **145 arbres tirés au hasard** (commandes 1, 3 et 4). Sous $H_0
 | 14 ou moins | 0,040 au plus | nous pouvons affirmer « moins de 15 % » |
 | 15 ou plus | 0,068 au moins | les données ne permettent pas de conclure |
 
+Ne pas conclure n'est pas refuser le label : avec 15 arbres tavelés ou plus, nous dirions que les données ne suffisent pas, et non que le label n'est pas respecté.
+
 ![Nombre d'arbres tavelés attendu si 15 % des arbres étaient atteints. Les barres foncées sont les résultats assez rares pour rejeter cette hypothèse.](figures/m2_decision.png)
 
 ## Pourquoi ne pas avoir testé dès les 100 premiers arbres ?
@@ -50,6 +52,5 @@ Si la tavelure est rare, nous avons de bonnes chances de conclure. Si elle touch
 
 ## Portée et limites
 
-- **Ne pas conclure n'est pas refuser le label.** Avec 15 arbres tavelés ou plus, nous dirions que les données ne suffisent pas, et non que le label n'est pas respecté.
-- **Un résultat pour toute la Lorraine.** Les arbres n'ont pas été ciblés. Un verger donné peut être bien plus touché.
+- **Une proportion régionale, pas celle d'un verger.** Un verger donné peut être bien plus touché que l'ensemble de la Lorraine.
 - **Une seule saison.** La tavelure est due à un champignon : une autre année pourrait être différente.
