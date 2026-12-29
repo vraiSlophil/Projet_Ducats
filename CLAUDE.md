@@ -9,6 +9,7 @@ Projet de cours de statistiques en R. Le sujet est dans `docs/Projet_Ducats.pdf`
 - Écrire en français, à la première personne du pluriel : c'est le groupe qui parle.
 - Faire des phrases courtes, avec des mots simples. Expliquer un terme technique à sa première utilisation.
 - Conclure dans le langage du problème : kg par arbre, °Brix, engrais recommandé. Un résultat de test seul n'est pas une conclusion.
+- Ne pas citer les numéros de cours (CM2, CM5…) dans les rapports. Ils restent utiles dans les commentaires des scripts.
 - Rester sur l'essentiel : retirer une explication qui n'aide ni à comprendre le résultat ni à justifier un choix.
 
 ### Structure d'une mission

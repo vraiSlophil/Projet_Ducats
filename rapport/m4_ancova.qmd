@@ -36,7 +36,7 @@ $$\text{rendement} = \text{base} + a \times \text{âge} + b \times \text{altitud
 
 L'ANCOVA n'a pas été vue en cours. Nous l'utilisons en complément pour quatre raisons.
 
-1. **Elle assemble deux outils du cours** : l'ANOVA (CM5) pour l'engrais et l'irrigation, la régression linéaire (CM6) pour l'âge et l'altitude. On y retrouve les tests $F$, les résidus et les conditions déjà étudiés.
+1. **Elle assemble deux outils du cours** : l'ANOVA pour l'engrais et l'irrigation, la régression linéaire pour l'âge et l'altitude. On y retrouve les tests $F$, les résidus et les conditions déjà étudiés.
 2. **Elle correspond mieux à la question.** Le producteur ne changerait « rien d'autre dans son verger » : l'ANCOVA compare justement les engrais à âge, altitude et irrigation égaux.
 3. **Elle corrige les petits déséquilibres du tirage au sort.** Les arbres sans engrais sont en moyenne à 282 m, contre 328 m pour le minéral, et le rendement diminue avec l'altitude. Le minéral partait donc avec un léger handicap.
 4. **Elle est plus précise, sans un ducat de plus.** L'écart-type résiduel passe de 6,2 à 4,2 kg. Avec l'ANOVA, il aurait fallu environ 2,2 fois plus d'arbres pour atteindre cette précision.
@@ -58,7 +58,7 @@ Le modèle explique 74 % de la variation du rendement ($R^2 = 0{,}74$), contre 4
 
 ## Quel engrais fait la différence ?
 
-La méthode de Tukey, telle que R la propose, ne convient pas à un modèle qui contient des nombres. Nous comparons donc les trois paires avec les corrections du CM5 : Holm pour les $p$, Bonferroni pour les intervalles.
+La méthode de Tukey, telle que R la propose, ne convient pas à un modèle qui contient des nombres. Nous comparons donc les trois paires avec deux corrections vues en cours : Holm pour les $p$, Bonferroni pour les intervalles.
 
 | Comparaison | ANOVA (Tukey) | ANCOVA | $p$ (ANCOVA) |
 |:---------------------|:---------------------|:---------------------|------:|
