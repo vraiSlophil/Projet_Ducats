@@ -21,7 +21,7 @@ Le test est unilatéral, car seule une proportion plus basse que 15 % répond à
 
 Non. Même si 15 % des arbres du registre étaient tavelés, un tirage au hasard pourrait en contenir un peu moins. Il faut un nombre assez bas pour que le hasard ne suffise plus à l'expliquer.
 
-Nous inspectons **145 arbres tirés au hasard** (commandes 1, 3 et 4). Sous $H_0$, le nombre d'arbres tavelés suit une loi binomiale, et nous en attendons environ 22. Le test binomial exact (CM4) calcule la probabilité d'en trouver aussi peu que nous. Au risque de 5 %, la règle est la suivante.
+Nous inspectons **145 arbres tirés au hasard** (commandes 1, 3 et 4). Sous $H_0$, le nombre d'arbres tavelés suit une loi binomiale, et nous en attendons environ 22. Le test binomial exact calcule la probabilité d'en trouver aussi peu que nous. Au risque de 5 %, la règle est la suivante.
 
 | Arbres tavelés sur 145 | $p$ | Décision |
 |:-----------------|:---------------|:-----------------------------------------|
