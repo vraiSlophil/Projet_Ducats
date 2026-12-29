@@ -14,7 +14,7 @@ Le verger a 15 ans, à 400 m, exposé au sud, sans irrigation ni engrais. Nous g
 
 ## Prédire avec l'âge seul
 
-La régression linéaire simple (CM6) cherche la droite qui passe au plus près des points :
+La régression linéaire simple cherche la droite qui passe au plus près des points :
 
 $$\text{rendement} = 9{,}6 + 0{,}49 \times \text{âge}$$
 
