@@ -1,0 +1,67 @@
+---
+title: "M3 — Metz est-elle plus sucrée que Nancy ?"
+lang: fr
+format: pdf
+---
+
+*Calculs et figure : `R/30_M3_varietes.R`.*
+
+**Réponse.** Oui. Les mirabelles de Metz contiennent en moyenne **0,84 °Brix de plus** que celles de Nancy (IC à 95 % : **[0,33 ; 1,35]**).
+
+## Que comparer ?
+
+Nous comparons le taux de sucre moyen des deux variétés, sur les 100 arbres tirés au hasard et passés au laboratoire (commandes 1 et 3).
+
+| Variété | Arbres | Sucre moyen | Écart-type |
+|:--------|-----:|---------:|---------:|
+| Metz | 44 | 17,03 °Brix | 1,12 °Brix |
+| Nancy | 56 | 16,19 °Brix | 1,44 °Brix |
+
+Metz est devant, mais les arbres d'une même variété diffèrent couramment de plus de 1 °Brix entre eux. L'écart pourrait-il n'être qu'un hasard de tirage ?
+
+## Quel test choisir ?
+
+Les arbres des deux variétés sont différents : nous avons deux échantillons indépendants. Nous utilisons le **test de Welch** (CM4), qui ne suppose pas que les deux variétés varient autant l'une que l'autre.
+
+- $H_0$ : le taux de sucre moyen est le même pour Metz et pour Nancy ;
+- $H_1$ : il est plus élevé pour Metz.
+
+Le test est unilatéral, car la question posée a un sens : Metz est-elle **plus** sucrée ? Ce choix figure dans le plan d'acquisition, écrit avant la livraison.
+
+## Résultats du test
+
+| Écart Metz − Nancy | IC à 95 % | $t$ | $p$ | $d$ de Cohen |
+|:-----------------|:-----------------|-----:|-------:|-----:|
+| +0,84 °Brix | [0,33 ; 1,35] | 3,28 | 0,0007 | 0,64 |
+
+Si les deux variétés étaient aussi sucrées l'une que l'autre, un écart au moins aussi grand en faveur de Metz n'arriverait que 7 fois sur 10 000. Nous rejetons $H_0$.
+
+**L'écart est-il important ?** Le $d$ de Cohen (CM3) le compare à la variation entre arbres : 0,64 correspond à un écart moyen. La différence est nette en moyenne, mais beaucoup d'arbres de Nancy sont plus sucrés que certains arbres de Metz.
+
+## Pouvons-nous nous fier à ce test ?
+
+Le test suppose que le sucre suit une loi normale dans chaque variété. Rien ne le contredit pour Nancy (Shapiro-Wilk, $p = 0{,}92$), mais **la normalité est rejetée de peu pour Metz** ($p = 0{,}04$). Sur le QQ-plot, ses valeurs les plus basses s'écartent de la droite : aucun arbre de Metz n'est très peu sucré.
+
+![Taux de sucre par variété. À gauche, le losange marque la moyenne. À droite, les valeurs les plus basses de Metz (cercles vides) s'écartent de leur droite, celles de Nancy (points pleins) la suivent.](figures/m3_varietes.png)
+
+La conclusion tient pour deux raisons. Avec 44 et 56 arbres, le théorème central limite rend le test fiable même sans normalité. Et le test de Mann-Whitney (CM4), qui ne suppose pas cette normalité, mène au même résultat ($p = 0{,}001$).
+
+## L'écart vient-il vraiment de la variété ?
+
+La variété n'a pas été tirée au sort : les producteurs l'ont choisie. Les deux groupes pourraient donc différer sur autre chose.
+
+| | Metz | Nancy |
+|:--------------------------|------:|------:|
+| Âge moyen | 18,1 ans | 19,2 ans |
+| Altitude moyenne | 319 m | 281 m |
+| Arbres exposés au sud | 34 % | 43 % |
+| Arbres irrigués | 30 % | 38 % |
+| Arbres sans engrais | 34 % | 34 % |
+
+Les arbres de Metz poussent un peu plus haut. Nous avons donc vérifié l'écart à caractéristiques égales, avec une régression multiple sur ces cinq variables : il reste de **+0,89 °Brix** ([0,35 ; 1,43]). Ces différences n'expliquent pas l'avantage de Metz.
+
+## Portée et limites
+
+- **Un lien, pas une cause prouvée.** Une différence absente de la fiche, comme le sol, pourrait jouer. Mais la réponse à la question posée ne change pas : en Lorraine, les mirabelles de Metz sont plus sucrées.
+- **Un écart encore imprécis.** Il peut être faible (0,33 °Brix) ou nettement plus grand (1,35 °Brix).
+- **Une étude assez grande.** Avec ces effectifs, nous avions 80 % de chances de détecter un écart de 0,66 °Brix, plus petit que celui observé.
