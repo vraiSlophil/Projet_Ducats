@@ -12,7 +12,13 @@ renv/staging/
 # Rendus intermédiaires
 rapport/*_cache/
 rapport/*_files/
-rapport/*.tex
+# Fichiers de compilation LaTeX (rapport.tex, lui, est versionné)
+rapport/*.aux
+rapport/*.out
+rapport/*.xdv
+rapport/*.fls
+rapport/*.fdb_latexmk
+rapport/*.synctex.gz
 rapport/*.log
 # Données dérivées (régénérées par 01_import_nettoyage.R)
 data/processed/*
