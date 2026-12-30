@@ -1,0 +1,38 @@
+---
+title: "M1 — Quel est le taux de sucre moyen ?"
+lang: fr
+format: pdf
+---
+
+*Calculs et figure : `R/10_M1_sucre.R`.*
+
+**Réponse.** Le taux de sucre moyen des mirabelles de Lorraine est de **16,6 °Brix** (IC à 95 % : **[16,3 ; 16,8]**). La marge est de 0,27 °Brix : l'objectif de 0,5 au plus est atteint.
+
+## Pourquoi un intervalle, et pas seulement une moyenne ?
+
+Le degré Brix mesure la teneur en sucre du jus. Nous ne pouvons pas le mesurer sur tous les arbres de Lorraine : nous l'avons mesuré sur **100 arbres tirés au hasard** (commandes 1 et 3). Un autre tirage aurait donné une moyenne un peu différente. L'intervalle de confiance indique de combien notre estimation peut s'écarter de la vraie moyenne.
+
+Les arbres n'ont pas été ciblés. Le résultat vaut donc pour l'ensemble du registre, et pas pour un type de verger.
+
+## Quelle formule utiliser ?
+
+L'écart-type de la population est inconnu : nous l'estimons sur nos arbres. Nous utilisons donc l'intervalle de Student, qui tient compte de cette incertitude :
+
+$$\text{marge} = t \times \frac{s}{\sqrt{n}} = 1{,}98 \times \frac{1{,}37}{\sqrt{100}} = 0{,}27 \text{ °Brix}$$
+
+| Arbres | Moyenne | Écart-type | Marge | IC à 95 % |
+|----:|-------:|-------:|-------:|:------------------|
+| 100 | 16,56 °Brix | 1,37 °Brix | 0,27 °Brix | [16,28 ; 16,83] °Brix |
+
+« À 95 % » signifie que, si nous recommencions l'étude un grand nombre de fois, environ 95 % des intervalles obtenus contiendraient la vraie moyenne.
+
+## Pouvons-nous nous fier à cet intervalle ?
+
+La formule de Student suppose que le sucre suit une loi normale. Rien ne le contredit (Shapiro-Wilk, $p = 0{,}85$) : la répartition est à peu près symétrique, et les points du QQ-plot suivent la droite. De plus, avec 100 arbres, le théorème central limite rend l'intervalle fiable même si la loi n'est pas tout à fait normale.
+
+![Taux de sucre des 100 arbres. À gauche, le trait plein marque la moyenne et les pointillés l'intervalle de confiance. À droite, les points suivent la droite : la loi normale est plausible.](figures/m1_sucre.png)
+
+## Portée et limites
+
+- **Une moyenne, pas un arbre.** L'intervalle décrit le taux moyen. Les arbres, eux, vont de 12,6 à 20,6 °Brix.
+- **Une seule saison.** Une autre année pourrait donner des fruits plus ou moins sucrés.
