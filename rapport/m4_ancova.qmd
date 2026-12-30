@@ -1,0 +1,107 @@
+---
+title: "M4 — Quel engrais recommander ? (complément : ANCOVA)"
+lang: fr
+format: pdf
+---
+
+*Calculs et figures : `R/41_M4_ancova.R`. L'analyse principale est l'ANOVA à deux facteurs, `m4_anova.qmd`.*
+
+**Réponse.** L'ANCOVA confirme la recommandation de l'**engrais organique** et la précise : à âge, altitude et irrigation égaux, il rapporte **4,8 kg de plus par arbre** que l'absence d'engrais (IC simultané à 95 % : [2,1 ; 7,5]).
+
+## Que manque-t-il à l'ANOVA ?
+
+Notre ANOVA à deux facteurs laisse 57 % de la variation du rendement inexpliquée. Or la fiche de chaque arbre, déjà payée, donne aussi son âge et son altitude. Un arbre de 30 ans produit bien plus qu'un arbre de 5 ans : tant que l'âge n'est pas pris en compte, cet écart passe pour du hasard et rend l'effet de l'engrais plus difficile à mesurer.
+
+Les résidus de l'ANOVA, c'est-à-dire ce qu'elle n'explique pas, le confirment. Leur QQ-plot dessine une courbe légèrement sigmoïde au lieu d'une droite, et leur moyenne augmente avec l'âge.
+
+![ANOVA : résidus et QQ-plot. Les points s'écartent de la droite aux deux extrémités.](figures/m4_residus.png)
+
+| Âge | Arbres | Résidu moyen de l'ANOVA |
+|:----------------|----:|--------:|
+| 12 ans ou moins | 26 | −4,5 kg |
+| 13 à 24 ans | 35 | −1,1 kg |
+| 25 ans ou plus | 29 | +5,4 kg |
+
+L'ANOVA prédit donc trop pour les jeunes arbres et pas assez pour les vieux : il reste de l'information sur l'âge dans ce qu'elle compte comme du hasard.
+
+## Pourquoi ne pas ajouter l'âge à l'ANOVA ?
+
+L'ANOVA compare des moyennes entre **catégories**, comme irrigué et non irrigué. L'âge est un **nombre** : nos arbres ont de 4 à 34 ans, et il y aurait trop peu d'arbres par âge pour calculer des moyennes fiables. Former des classes d'âge serait possible, mais les limites seraient arbitraires et l'on traiterait de la même façon les arbres d'une même classe.
+
+L'analyse de covariance (ANCOVA) évite ce problème. Elle ne s'ajoute pas à une ANOVA déjà faite : **un seul modèle** traite les catégories par des écarts de moyennes, et les nombres par une droite.
+
+$$\text{rendement} = \text{base} + a \times \text{âge} + b \times \text{altitude} + \text{effet de l'irrigation} + \text{effet de l'engrais} + \text{erreur}$$
+
+## Pourquoi sortir du cours ?
+
+L'ANCOVA n'a pas été vue en cours. Nous l'utilisons en complément pour quatre raisons.
+
+1. **Elle assemble deux outils du cours** : l'ANOVA pour l'engrais et l'irrigation, la régression linéaire pour l'âge et l'altitude. On y retrouve les tests $F$, les résidus et les conditions déjà étudiés.
+2. **Elle correspond mieux à la question.** Le producteur ne changerait « rien d'autre dans son verger » : l'ANCOVA compare justement les engrais à âge, altitude et irrigation égaux.
+3. **Elle corrige les petits déséquilibres du tirage au sort.** Les arbres sans engrais sont en moyenne à 282 m, contre 328 m pour le minéral, et le rendement diminue avec l'altitude. Le minéral partait donc avec un léger handicap.
+4. **Elle est plus précise, sans un ducat de plus.** L'écart-type résiduel passe de 6,2 à 4,2 kg. Avec l'ANOVA, il aurait fallu environ 2,2 fois plus d'arbres pour atteindre cette précision.
+
+**Avons-nous choisi la méthode qui nous arrangeait ?** Essayer plusieurs analyses et garder la meilleure fausserait le risque d'erreur. Le plan d'acquisition, écrit avant la livraison, prévoyait déjà d'ajuster sur l'âge, l'altitude et l'irrigation. Nous avons ensuite retenu l'ANOVA comme analyse principale, avant de voir les résultats, pour rester dans le cadre du cours. Nous présentons les deux, et elles mènent à la même recommandation.
+
+## Résultats du test
+
+$H_0$ : à âge, altitude et irrigation égaux, le rendement moyen est le même pour les trois engrais.
+
+| Variable | Écart de rendement estimé | $F$ | $p$ |
+|:-----------|:-------------------------------------------------------------------|------:|----------:|
+| **Engrais** | organique +4,8 kg, minéral +1,5 kg (par rapport à aucun) | **10,1** | **< 0,001** |
+| Âge | +0,50 kg par année | 93,8 | < 0,001 |
+| Altitude | −1,7 kg pour 100 m de plus | 8,2 | 0,005 |
+| Irrigation | +8,2 kg (par rapport à non irrigué) | 48,5 | < 0,001 |
+
+Le modèle explique 74 % de la variation du rendement ($R^2 = 0{,}74$), contre 43 % pour l'ANOVA. L'écart associé à l'irrigation reste un **lien** et non un effet prouvé, car l'eau n'a pas été attribuée au hasard.
+
+## Quel engrais fait la différence ?
+
+La méthode de Tukey, telle que R la propose, ne convient pas à un modèle qui contient des nombres. Nous comparons donc les trois paires avec deux corrections vues en cours : Holm pour les $p$, Bonferroni pour les intervalles.
+
+| Comparaison | ANOVA (Tukey) | ANCOVA | $p$ (ANCOVA) |
+|:---------------------|:---------------------|:---------------------|------:|
+| organique − aucun | +4,6 [0,8 ; 8,4] | +4,8 [2,1 ; 7,5] | < 0,001 |
+| organique − minéral | +4,3 [0,4 ; 8,1] | +3,3 [0,6 ; 6,0] | 0,007 |
+| minéral − aucun | +0,3 [−3,5 ; 4,2] | +1,5 [−1,2 ; 4,2] | 0,18 |
+
+Les conclusions sont les mêmes, avec des intervalles environ 30 % plus étroits. Une fois l'altitude et l'âge pris en compte, le minéral remonte un peu, mais son gain n'est toujours pas démontré.
+
+![Écarts entre engrais selon les deux modèles. Un intervalle qui contient 0 : différence non démontrée.](figures/m4_ancova_comparaison.png)
+
+Le graphique suivant montre ce que compare l'ANCOVA. Les trois droites montent avec l'âge et sont parallèles : l'écart vertical entre deux droites est l'écart entre deux engrais, à âge égal. Celle de l'organique est au-dessus des deux autres.
+
+![Rendement selon l'âge et l'engrais. Un point par arbre, plein s'il est irrigué, vide sinon. Droites du modèle pour un arbre non irrigué, à l'altitude moyenne.](figures/m4_ancova_age.png)
+
+## Que faut-il supposer en échange ?
+
+Un modèle plus riche repose sur plus d'hypothèses. Nous les avons testées, et aucune n'est contredite.
+
+| Hypothèse | Vérification | $p$ |
+|:-----------------------------------------|:------------------------|-----:|
+| Résidus normaux | Shapiro-Wilk | 0,99 |
+| Variances égales entre engrais | Levene | 0,89 |
+| L'âge joue pareil pour les trois engrais | interaction âge × engrais | 0,91 |
+| L'effet de l'âge est une droite | ajout de l'âge au carré | 0,17 |
+| L'engrais agit pareil avec et sans eau | interaction irrigation × engrais | 0,73 |
+
+Un test qui ne rejette pas une hypothèse ne la prouve pas, mais les graphiques des résidus ne montrent pas non plus d'anomalie. La forme sigmoïde observée sur le QQ-plot de l'ANOVA a presque disparu : une fois l'âge et l'altitude pris en compte, les points suivent la droite. Les résidus sont aussi plus resserrés autour de 0, car l'ANCOVA explique une plus grande part du rendement.
+
+![Résidus de l'ANOVA (cercles rouges vides) et de l'ANCOVA (points bleus pleins).](figures/m4_ancova_residus.png)
+
+## Et l'exposition et la variété ?
+
+La fiche contient deux autres variables, que notre plan n'annonçait pas. Les ajouter au modèle principal après avoir vu les résultats reviendrait à choisir la méthode après coup. Nous vérifions donc seulement que la conclusion ne dépend pas de leur absence.
+
+| Comparaison | ANCOVA annoncée | Avec exposition et variété |
+|:---------------------|:---------------------|:---------------------|
+| organique − aucun | +4,8 [2,1 ; 7,5] | +5,0 [2,4 ; 7,6] |
+| organique − minéral | +3,3 [0,6 ; 6,0] | +3,0 [0,4 ; 5,5] |
+| minéral − aucun | +1,5 [−1,2 ; 4,2] | +2,1 [−0,6 ; 4,7] |
+
+Les arbres exposés au sud produisent 2,8 kg de plus ($p = 0{,}002$), mais aucune différence n'est démontrée entre les variétés ($p = 0{,}95$). **La recommandation reste la même**, et la précision s'améliore à peine : l'écart-type résiduel passe de 4,2 à 4,0 kg.
+
+## Conclusion
+
+Les deux méthodes recommandent l'engrais organique. L'ANOVA suffit pour répondre avec les outils du cours. L'ANCOVA montre que la réponse ne vient pas de différences d'âge ou d'altitude entre les groupes, et donne une estimation plus précise du gain : entre 2,1 et 7,5 kg par arbre. Deux limites demeurent : une seule saison observée, et le prix des engrais inconnu.
