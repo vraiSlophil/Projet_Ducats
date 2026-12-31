@@ -1,0 +1,343 @@
+\documentclass[11pt,a4paper]{article}
+
+% Compilation : xelatex rapport.tex (ou latexmk -xelatex), depuis le dossier rapport/
+% Les chiffres sont ceux affichés par Rscript main.R ; les figures viennent de rapport/figures/.
+
+\usepackage{fontspec}
+% Polices du gabarit ; polices de remplacement si elles ne sont pas installées
+\IfFontExistsTF{Segoe UI}
+  {\setmainfont{Segoe UI}[BoldFont={Segoe UI Semibold}, ItalicFont={Segoe UI Italic}, BoldItalicFont={Segoe UI Semibold Italic}]}
+  {\setmainfont{Fira Sans}[BoldFont={Fira Sans SemiBold}, ItalicFont={Fira Sans Italic}, BoldItalicFont={Fira Sans SemiBold Italic}]}
+\IfFontExistsTF{Raleway}
+  {\setsansfont{Raleway}[BoldFont={Raleway Bold}, ItalicFont={Raleway Italic}, BoldItalicFont={Raleway Bold Italic}]}
+  {\setsansfont{Fira Sans}[BoldFont={Fira Sans Bold}, ItalicFont={Fira Sans Italic}, BoldItalicFont={Fira Sans Bold Italic}]}
+\IfFontExistsTF{Consolas}
+  {\setmonofont{Consolas}[Scale=0.9]}
+  {\setmonofont{DejaVu Sans Mono}[Scale=0.85]}
+\usepackage[french]{babel}
+\addto\captionsfrench{\renewcommand{\tablename}{Tableau}}
+\usepackage[a4paper,top=2.8cm,bottom=2.4cm,left=2.3cm,right=2.3cm,headheight=24pt]{geometry}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+\usepackage{caption}
+\usepackage{float}
+\usepackage[section]{placeins}
+% Les visuels se placent en haut ou en bas de page sans quitter leur section
+\let\oldtable\table \let\endoldtable\endtable
+\renewenvironment{table}[1][]{\oldtable[!htbp]}{\endoldtable}
+\let\oldfigure\figure \let\endoldfigure\endfigure
+\renewenvironment{figure}[1][]{\oldfigure[!htbp]}{\endoldfigure}
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\bottomfraction}{0.7}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.8}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{4}
+\usepackage{needspace}
+\usepackage{etoolbox}
+% Un titre ne reste jamais seul en bas de page
+\pretocmd{\section}{\Needspace{8\baselineskip}}{}{}
+\pretocmd{\subsection}{\Needspace{6\baselineskip}}{}{}
+\usepackage[hidelinks]{hyperref}
+
+% Palette : noir et jaune Université de Lorraine, bleu et gris IDMC (relevés sur les logos)
+\definecolor{ink}{HTML}{141015}
+\definecolor{ulyellow}{HTML}{FFEF1B}
+\definecolor{accent}{HTML}{06A2AD}
+\definecolor{soft}{HTML}{E6F5F6}
+\definecolor{muted}{HTML}{444443}
+
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2em}
+\clubpenalty=10000
+\widowpenalty=10000
+\raggedbottom
+\setlength{\parskip}{0.45em}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\intextsep}{9pt}
+\frenchsetup{StandardLists=true}
+\setlist{itemsep=0.15em,topsep=0.3em}
+\setlist[itemize]{label=\textcolor{accent}{\textbullet}}
+
+\titleformat{\section}{\sffamily\Large\bfseries\color{ink}}{\colorbox{ulyellow}{\makebox[1.1em]{\thesection}}}{0.6em}{}
+\titleformat{\subsection}{\sffamily\large\bfseries\color{accent}}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{1.4em}{0.8em}
+\titlespacing*{\subsection}{0pt}{1.0em}{0.3em}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\raisebox{-0.25\height}{\includegraphics[height=0.62cm]{logo_univ_lorraine.png}}}
+\fancyhead[C]{\sffamily\small\color{muted}\textbf{Les belles mirabelles} \,|\, Rapport de statistiques}
+\fancyhead[R]{\raisebox{-0.25\height}{\includegraphics[height=0.62cm]{logo_idmc.png}}}
+\fancyfoot[L]{\sffamily\small\color{muted}M1 Sciences des Données \,|\, 2026/2027}
+\fancyfoot[R]{\sffamily\small\bfseries\colorbox{ulyellow}{\color{ink}\thepage}}
+\renewcommand{\headrule}{{\color{accent}\hrule height 0.8pt}}
+
+\captionsetup{font={small,sf},labelfont={bf,color=ink},skip=5pt}
+
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcommand{\code}[1]{\texttt{#1}}
+% Réponse d'une mission, en tête de section
+\newcommand{\reponse}[1]{\colorbox{soft}{\parbox{\dimexpr\linewidth-2\fboxsep}{\textbf{Réponse.} #1}}}
+
+\begin{document}
+
+% Page de titre : composition géométrique en coordonnées absolues (cm, origine en bas à gauche)
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture, overlay, shift={(current page.south west)}]
+  % Logos sur fond blanc
+  \node[anchor=north west, inner sep=0] at (2.3, 28.0) {\includegraphics[height=1.35cm]{logo_univ_lorraine.png}};
+  \node[anchor=north east, inner sep=0] at (18.7, 28.0) {\includegraphics[height=1.35cm]{logo_idmc.png}};
+
+  % Bloc noir à arête inférieure oblique, liseré bleu parallèle, biseau jaune
+  \fill[ink] (0, 25.4) -- (21, 25.4) -- (21, 15.6) -- (0, 13.6) -- cycle;
+  \fill[accent] (0, 13.6) -- (21, 15.6) -- (21, 15.25) -- (0, 13.25) -- cycle;
+  \fill[ulyellow] (15.2, 15.048) -- (21, 15.6) -- (21, 19.8) -- cycle;
+
+  % Trame en demi-teinte : grille inclinée sur la pente du bloc (atan(2/21) = 5.44°),
+  % rayon décroissant avec la distance à l'hypoténuse du biseau jaune
+  \begin{scope}
+    \clip (0, 25.4) -- (21, 25.4) -- (21, 19.8) -- (15.2, 15.048) -- (0, 13.6) -- cycle;
+    \foreach \i in {0,...,40} \foreach \j in {1,...,26} {
+      \pgfmathsetmacro{\px}{21 - 0.3*\i*0.9955 - 0.3*\j*0.0948}
+      \pgfmathsetmacro{\py}{15.6 - 0.3*\i*0.0948 + 0.3*\j*0.9955}
+      \pgfmathsetmacro{\dist}{(\px - 15.2)*(-0.6338) + (\py - 15.048)*0.7735}
+      \pgfmathsetmacro{\rad}{0.075*(1 - \dist/3.4)}
+      \ifdim \dist pt > 0.15pt \ifdim \rad pt > 0.01pt
+        \fill[white, opacity=0.24] (\px, \py) circle (\rad);
+      \fi\fi
+    }
+  \end{scope}
+
+  % Titre
+  \node[anchor=west, inner sep=0, font=\sffamily\small\bfseries, text=ulyellow]
+    at (2.3, 23.6) {STATISTIQUES \quad|\quad MASTER 1 SCIENCES DES DONNÉES};
+  \node[anchor=west, inner sep=0, font=\sffamily\bfseries\fontsize{54}{58}\selectfont, text=white]
+    at (2.2, 20.9) {Mirabelles};
+  \node[anchor=west, inner sep=0, font=\sffamily\Large, text=white]
+    at (2.3, 18.9) {Les belles mirabelles de Lorraine};
+  \node[anchor=west, inner sep=0, font=\sffamily\Large\bfseries, text=white]
+    at (2.3, 18.0) {Projet de statistiques 2026/2027};
+
+  % Intitulé du document
+  \fill[ulyellow] (2.3, 11.55) rectangle (3.5, 11.7);
+  \node[anchor=north west, inner sep=0, font=\sffamily\LARGE\bfseries, text=ink]
+    at (2.3, 11.15) {Rapport \,{\color{accent}|}\, 1 400 ducats, 5 missions};
+  \node[anchor=north west, inner sep=0, text width=16.4cm, align=left,
+        font=\sffamily\large, text=accent]
+    at (2.3, 10.15) {Plan d'acquisition, journal des commandes\\ et réponses aux missions du Syndicat de la mirabelle};
+
+  % Équipe
+  \node[anchor=north west, inner sep=0, font=\sffamily\small\bfseries, text=muted]
+    at (2.3, 7.9) {ÉQUIPE};
+  \node[anchor=north west, inner sep=0, font=\sffamily]
+    at (2.3, 7.3) {%
+      \renewcommand{\arraystretch}{1.55}%
+      \begin{tabular}{@{}p{5.2cm}l@{}}
+        \textbf{\color{ink}Nathan OUDER} & {\color{muted}32310008 \,|\, scripts R et analyses des missions} \\
+        \textbf{\color{ink}Romain LESUEUR} & {\color{muted}32622155 \,|\, plan d'acquisition, commandes et rapport} \\
+      \end{tabular}};
+
+  % Pied de page
+  \draw[accent, line width=0.8pt] (2.3, 2.7) -- (18.7, 2.7);
+  \node[anchor=west, inner sep=0, font=\sffamily\small, text=muted]
+    at (2.3, 2.15) {Enseignant : Erwan Kerrien};
+  \node[anchor=east, inner sep=0, font=\sffamily\small, text=muted]
+    at (18.7, 2.15) {Rendu le 7 janvier 2027};
+  \fill[ink] (21, 0) -- (21, 1.5) -- (19.5, 0) -- cycle;
+  \fill[ulyellow] (19.5, 0) -- (21, 1.5) -- (21, 1.1) -- (19.9, 0) -- cycle;
+\end{tikzpicture}
+\null
+\end{titlepage}
+
+\setcounter{page}{1}
+
+{\small\color{muted}\textit{Tous les calculs et figures sont produits par \code{Rscript main.R}, lancé depuis la racine du projet. Risque de 5\,\% pour tous les tests.}}
+
+\section{Plan d'acquisition}
+
+Avec 1\,400 DL et 4 commandes, nous avons acheté deux ensembles d'arbres. Un \textbf{échantillon tiré au hasard, sans ciblage}, sert M1, M2 et M3 : il représente toute la Lorraine, et un arbre analysé en laboratoire et inspecté (6 DL) sert trois missions. Une \textbf{expérience}, où l'engrais est attribué au hasard, sert M4 et M5. Les effectifs ont été calculés avant la première commande (\code{R/00\_plan\_acquisition.R}), avec une puissance de 80\,\% et des hypothèses tirées de l'échantillon d'appel.
+
+\begin{table}
+\centering\small
+\begin{tabularx}{\linewidth}{@{}p{1.1cm}Lp{3.6cm}p{2.3cm}p{1.6cm}@{}}
+\toprule
+\textbf{Mission} & \textbf{Méthode prévue} & \textbf{Hypothèse} & \textbf{Calculé} & \textbf{Acheté} \\
+\midrule
+M1 & IC de Student, marge $\leq$ 0,5 °Brix & écart-type 1,59 °Brix & 42 arbres & 100 \\
+M2 & test binomial exact unilatéral & 8\,\% d'arbres tavelés & 136 arbres & 145 \\
+M3 & test de Welch unilatéral & écart utile 0,8 °Brix & 51 par variété & 44 et 56 \\
+M4 & comparaisons deux à deux, ajustées sur la fiche & écart utile 4 kg, écart-type ajusté 4,65 kg & 30 par engrais & 30 \\
+M5 & régression multiple & — & arbres de M4 & 90 \\
+\bottomrule
+\end{tabularx}
+\caption{Effectifs calculés avant la première commande}
+\end{table}
+
+\textbf{Pourquoi une expérience pour M4.} Dans l'échantillon d'appel, les 4 arbres irrigués recevaient tous l'engrais minéral, et l'âge moyen allait de 15 ans (minéral) à 29 ans (sans engrais). En observant seulement, on confondrait l'effet de l'engrais avec celui de l'eau et de l'âge.
+
+\textbf{Pourquoi l'expérience n'est pas ciblée.} Nous avions d'abord prévu de cibler des vergers semblables à celui de M5. L'ajustement sur la fiche (âge, altitude, irrigation) réduisait autant la variabilité (4,65 kg contre 4,86 kg) sans le surcoût de 2 DL par arbre. Sans ciblage, la recommandation vaut pour toute la Lorraine, et l'expérience contient des arbres irrigués, nécessaires à M5.
+
+\textbf{Pour M4, nous comparons les engrais deux à deux.} Recommander un engrais exige de savoir lequel est meilleur, pas seulement qu'ils diffèrent. Ces comparaisons demandent plus d'arbres que l'ANOVA globale (30 par engrais au lieu d'environ 21) : nous avons dimensionné sur elles.
+
+\section{Journal des commandes}
+
+\begin{table}
+\centering\small
+\begin{tabularx}{\linewidth}{@{}p{0.5cm}p{1.9cm}Lp{2.9cm}p{1.2cm}@{}}
+\toprule
+\textbf{N°} & \textbf{Envoi} & \textbf{Contenu} & \textbf{Coût (DL)} & \textbf{Solde} \\
+\midrule
+1 & 21/12/2026 & 60 arbres au hasard, laboratoire + inspection (M1, M2, M3) & 20 + 60 × 6 = 380 & 1\,020 \\
+2 & 21/12/2026 & expérience, 90 arbres (30 par engrais), sans ciblage (M4, M5) & 20 + 90 × 7 = 650 & 370 \\
+3 & 23/12/2026 & 40 arbres au hasard, laboratoire + inspection (M2, M3) & 20 + 40 × 6 = 260 & 110 \\
+4 & 30/12/2026 & 45 arbres au hasard, inspection seule (M2) & 20 + 45 × 2 = 110 & 0 \\
+\bottomrule
+\end{tabularx}
+\caption{Les quatre commandes : 1\,400 DL dépensés}
+\end{table}
+
+Les commandes 1 et 2 sont parties ensemble, car indépendantes. Les commandes 3 et 4 suivaient des \textbf{règles fixées dans le plan}, appliquées sans faire aucun test en avance : on n'arrête de dépenser que pour une mission qui ne peut plus conclure. Après la livraison 1 (4 arbres tavelés sur 60, écart-type du sucre de 1,46 °Brix), le plan est resté inchangé ; cibler les Metz, moins nombreux (25 sur 60), aurait coûté plus cher pour une moins bonne répartition. Après la livraison 3 (7 tavelés sur 100, moins de 15), la règle prévoyait la commande 4. Chaque test a ensuite été fait une seule fois, sur tous les arbres.
+
+\section{Analyses}
+
+\subsection{M1 — Taux de sucre moyen}
+
+\reponse{16,6 °Brix en moyenne (IC à 95\,\% : [16,3 ; 16,8]), avec une marge de 0,27 °Brix, sous l'objectif de 0,5.}
+
+Nous estimons une moyenne dont l'écart-type est inconnu : c'est l'intervalle de confiance de Student. Sur les 100 arbres tirés au hasard, le sucre vaut 16,56 °Brix en moyenne (écart-type 1,37 °Brix). La normalité n'est pas rejetée (Shapiro-Wilk, $p = 0{,}85$) et, avec 100 arbres, la moyenne est de toute façon approximativement normale. \textit{Limite} : l'estimation porte sur les arbres du registre, une seule année.
+
+\subsection{M2 — Label tavelure}
+
+\reponse{oui, le Syndicat peut affirmer que moins de 15\,\% des arbres sont atteints (10 arbres sur 145, soit 6,9\,\% ; $p = 0{,}002$).}
+
+Le label exige de \textit{prouver} que la proportion $p$ d'arbres tavelés est inférieure à 15\,\% : $H_0 : p \geq 0{,}15$ contre $H_1 : p < 0{,}15$, test unilatéral. Le nombre d'arbres tavelés suit une loi binomiale ; nous utilisons le test binomial exact, valable quel que soit l'effectif. Sur 145 arbres, $H_0$ était rejetée si au plus 14 étaient atteints, seuil fixé avant la commande 4. Nous en observons 10 ($p = 0{,}002$). Au risque de 5\,\%, la proportion d'arbres tavelés ne dépasse pas 11,4\,\% (borne unilatérale) ; IC de Wilson à 95\,\% : [3,8\,\% ; 12,2\,\%]. \textit{Limite} : une seule inspection, sur une année.
+
+\subsection{M3 — Metz contre Nancy}
+
+\reponse{oui, les mirabelles de Metz sont plus sucrées, de 0,84 °Brix en moyenne (IC à 95\,\% : [0,33 ; 1,35]).}
+
+Nous comparons deux groupes d'arbres indépendants, avec $H_1$ : « Metz plus sucrée », comme le demande le sujet et comme fixé dans le plan. Le test de Welch ne suppose pas des variances égales. Metz : 17,03 °Brix (44 arbres) ; Nancy : 16,19 °Brix (56 arbres). Le test conclut ($t = 3{,}28$, 98 ddl, $p < 0{,}001$). L'écart est moyen (d de Cohen = 0,64), soit 5\,\% du taux de sucre.
+
+\textit{Conditions} : la normalité est rejetée pour Metz ($p = 0{,}04$), mais avec 44 arbres la moyenne reste approximativement normale ; le test de Mann-Whitney, qui ne la suppose pas, donne la même conclusion ($p = 0{,}001$). \textit{Limite} : la variété n'est pas attribuée au hasard. À âge, altitude, exposition et irrigation égaux, l'écart reste de 0,89 °Brix ([0,35 ; 1,43]), mais une autre différence entre les vergers des deux variétés ne peut pas être exclue.
+
+\subsection{M4 — Quel engrais recommander ?}
+
+\reponse{l'engrais organique. Il rapporte 4,8 kg de plus par arbre que l'absence d'engrais (IC simultané à 95\,\% : [2,1 ; 7,5]), soit environ 21\,\%. Aucun gain n'est démontré pour l'engrais minéral.}
+
+L'engrais ayant été tiré au sort, un écart de rendement est bien un \textbf{effet} de l'engrais. Comme prévu dans le plan, l'analyse principale est une \textbf{analyse de covariance} : une régression multiple où l'engrais entre comme variable catégorielle, avec l'âge, l'altitude et l'irrigation. L'âge est quantitatif : il ne peut pas entrer dans une ANOVA sans être découpé en classes. Grâce au tirage au sort, ces variables ne sont pas nécessaires pour éviter un biais, mais elles retirent du « bruit » : l'écart-type résiduel tombe à 4,2 kg ($R^2 = 0{,}74$), proche des 4,65 kg prévus.
+
+L'engrais a un effet sur le rendement ($F = 10{,}1$, $p < 0{,}001$ ; $\eta^2$ partiel $= 0{,}19$, grand). Les trois comparaisons, corrigées pour leur nombre (IC de Bonferroni, p-values de Holm), sont données dans le tableau~\ref{tab:m4} et la figure~\ref{fig:m4}.
+
+\begin{table}
+\centering\small
+\begin{tabularx}{0.8\linewidth}{@{}Lp{2.6cm}p{3cm}p{1.6cm}@{}}
+\toprule
+\textbf{Comparaison} & \textbf{Écart (kg/arbre)} & \textbf{IC simultané à 95\,\%} & \textbf{p (Holm)} \\
+\midrule
+organique − aucun & +4,8 & [2,1 ; 7,5] & < 0,001 \\
+minéral − aucun & +1,5 & [−1,2 ; 4,2] & 0,18 \\
+organique − minéral & +3,3 & [0,6 ; 6,0] & 0,007 \\
+\bottomrule
+\end{tabularx}
+\caption{Écarts de rendement entre engrais, à âge, altitude et irrigation égaux}
+\label{tab:m4}
+\end{table}
+
+\begin{figure}
+\centering
+\includegraphics[width=0.6\linewidth]{figures/m4_ancova_comparaison.png}
+\caption{L'ANOVA à deux facteurs (rouge, cercles vides) et l'analyse de covariance (bleu, points pleins) concluent de la même façon, l'analyse de covariance plus précisément. Un intervalle qui ne touche pas la ligne pointillée montre un écart démontré.}
+\label{fig:m4}
+\end{figure}
+
+\textit{Conditions} : résidus normaux (Shapiro-Wilk, $p = 0{,}99$), variances égales entre engrais (Levene, $p = 0{,}89$), même effet de l'âge pour les trois engrais ($p = 0{,}91$). \textit{Contrôle} : une ANOVA à deux facteurs (engrais et irrigation) donne la même recommandation, +4,6 kg pour l'organique ([0,8 ; 8,4]). \textit{Limites} : le rendement a été mesuré une seule saison ; un effet du minéral inférieur à 4 kg n'a pas pu être démontré, ce qui ne prouve pas son absence.
+
+\subsection{M5 — Rendement d'un verger de 15 ans, à 400 m, exposé sud}
+
+\reponse{sans irrigation ni engrais, un arbre devrait produire environ 17 kg (intervalle de prédiction à 95\,\% : [8,7 ; 25,3]). Les arbres irrigués produisent 8,3 kg de plus, mais nos données ne permettent pas de promettre ce gain au producteur.}
+
+Nous ajustons une régression multiple sur les 90 arbres de l'expérience : rendement selon l'âge, l'altitude, l'exposition, l'irrigation, l'engrais et la variété. Les conditions sont vérifiées (résidus normaux, Shapiro-Wilk $p = 0{,}66$ ; courbure de l'effet de l'âge non démontrée, $p = 0{,}06$). Pour le profil du producteur, la prévision vaut 17,0 kg pour Metz comme pour Nancy.
+
+\begin{table}
+\centering\small
+\begin{tabularx}{0.85\linewidth}{@{}p{3cm}Lp{2.8cm}@{}}
+\toprule
+\textbf{Intervalle à 95\,\%} & \textbf{Ce qu'il décrit} & \textbf{Résultat} \\
+\midrule
+de confiance & le rendement \textbf{moyen} des arbres de ce profil & [14,6 ; 19,4] kg \\
+de prédiction & le rendement d'\textbf{un} arbre de ce profil & [8,7 ; 25,3] kg \\
+\bottomrule
+\end{tabularx}
+\caption{Prévision pour le verger du producteur (valeurs pour Metz ; Nancy diffère d'au plus 0,3 kg)}
+\end{table}
+
+Le sujet demande un rendement par arbre : c'est l'intervalle de prédiction qui répond. Il est large, car deux arbres semblables ne produisent pas la même quantité ; acheter plus d'arbres préciserait la moyenne, pas ce rendement individuel.
+
+\textbf{Et s'il installait l'irrigation ?} À âge, altitude, exposition et engrais égaux, les arbres irrigués produisent 8,3 kg de plus ([6,0 ; 10,6]). C'est un \textbf{lien}, pas un effet : l'irrigation n'a pas été attribuée au hasard, et les vergers irrigués peuvent différer autrement (sol, soins). Surtout, aucun arbre irrigué de l'expérience ne pousse au-dessus de 366 m (figure~\ref{fig:m5irr} en annexe) : à 400 m, ce gain serait une extrapolation. Nos données ne permettent donc pas d'affirmer ce que l'irrigation rapporterait à ce verger.
+
+\section{Bilan critique}
+
+\textbf{Ce qui a bien marché.} Les cinq missions concluent avec le budget exact. Les écarts-types observés ont confirmé ou amélioré les hypothèses du plan (sucre : 1,37 °Brix contre 1,59 ; rendement ajusté : 4,2 kg contre 4,65). Abandonner le ciblage de l'expérience a été décisif pour M5.
+
+\textbf{Ce que nous ferions autrement.} M1 était atteinte dès la commande 1 : les 40 arbres de laboratoire de la commande 3 ont surtout servi à M3, qui aurait pu viser un écart plus petit. Nous aurions aussi dû anticiper que l'expérience, tirée au hasard, contiendrait très peu d'arbres irrigués en altitude. Enfin, nous avons envoyé la première commande tard, le 21 décembre, ce qui laissait peu de marge en cas de problème.
+
+\textbf{Avec 500 DL de plus.} Nous ciblerions environ 50 arbres irrigués entre 350 et 450 m (20 + 50 × 6 = 320 DL avec le rendement), pour que la question de l'irrigation ne repose plus sur une extrapolation ; ce resterait un lien, la Coopérative n'attribuant au hasard que l'engrais. Le reste servirait à agrandir l'expérience (22 arbres de plus, 20 + 22 × 7 = 174 DL) pour mieux mesurer l'effet du minéral.
+
+\clearpage
+\appendix
+\section*{Annexes}
+
+\begin{figure}
+\centering
+\includegraphics[width=0.6\linewidth]{figures/plan_puissance_m4.png}
+\caption{Plan d'acquisition, M4 : puissance des comparaisons deux à deux selon le nombre d'arbres par engrais, pour un écart de 4 kg. La ligne verticale marque les 30 arbres achetés.}
+\end{figure}
+
+\begin{figure}
+\centering
+\includegraphics[width=0.8\linewidth]{figures/m1_sucre.png}
+\caption{M1 : répartition du taux de sucre sur les 100 arbres, et QQ-plot. Les points suivent la droite : la normalité est plausible.}
+\end{figure}
+
+\begin{figure}
+\centering
+\includegraphics[width=0.7\linewidth]{figures/m2_decision.png}
+\caption{M2 : nombre d'arbres tavelés attendu sur 145 si 15\,\% des arbres étaient atteints. Les barres foncées (0 à 14) permettent d'affirmer le label ; nous en observons 10.}
+\end{figure}
+
+\begin{figure}
+\centering
+\includegraphics[width=0.6\linewidth]{figures/m3_varietes.png}
+\caption{M3 : taux de sucre par variété (boîtes à moustaches), et QQ-plot de chaque variété.}
+\end{figure}
+
+\begin{figure}
+\centering
+\includegraphics[width=0.8\linewidth]{figures/m4_ancova_residus.png}
+\caption{M4 : résidus selon les valeurs ajustées, et QQ-plot, pour l'ANOVA (rouge, cercles vides) et l'analyse de covariance (bleu, points pleins). Les résidus de l'analyse de covariance sont plus resserrés et suivent mieux la droite.}
+\end{figure}
+
+\begin{figure}
+\centering
+\includegraphics[width=0.7\linewidth]{figures/m5_irrigation_altitude.png}
+\caption{M5 : rendement selon l'altitude. Aucun arbre irrigué (points pleins) ne pousse près des 400 m du verger.}
+\label{fig:m5irr}
+\end{figure}
+
+\begin{figure}
+\centering
+\includegraphics[width=0.8\linewidth]{figures/m5_residus_multiple.png}
+\caption{M5 : résidus selon les valeurs ajustées, et QQ-plot, pour la régression simple sur 20 arbres (rouge, cercles vides) et la régression multiple sur 90 arbres (bleu, points pleins).}
+\end{figure}
+
+\end{document}
